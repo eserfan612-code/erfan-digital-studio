@@ -1,4 +1,271 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Erfan Digital Studio — creative design, digital content and AI-assisted production."><title>Erfan Digital Studio</title><style>
-*{box-sizing:border-box}body{margin:0;background:#101010;color:#f5f3ef;font-family:Arial,Helvetica,sans-serif;line-height:1.55}main,header,footer{max-width:1080px;margin:auto;padding:24px}header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #333;gap:16px;flex-wrap:wrap}.brand{font-weight:800;letter-spacing:1px}.accent,a{color:#ff7026}nav{display:flex;gap:18px}a{text-decoration:none}a:hover{text-decoration:underline}.hero{padding:80px 0 64px;max-width:800px}.eyebrow{color:#ff7026;letter-spacing:3px;font-size:12px;font-weight:bold}h1{font-size:clamp(44px,9vw,96px);line-height:1.03;letter-spacing:-.05em;margin:20px 0}p{color:#c6c3bf;max-width:650px;font-size:18px}.cta{display:inline-block;background:#ff7026;color:#111;padding:14px 22px;border-radius:8px;font-weight:bold;margin:12px 0}.services{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}.service{border:1px solid #363636;background:#191919;border-radius:14px;padding:22px}.service h3{margin:8px 0}.service p{font-size:15px}.num{color:#ff7026;font-size:13px}section{padding:32px 0;scroll-margin-top:20px}footer{border-top:1px solid #333;color:#aaa;font-size:14px}a:focus-visible{outline:2px solid white;outline-offset:4px}
-</style></head><body><header><div class="brand">ERFAN<span class="accent">.</span> DIGITAL</div><nav><a href="#services">Services</a><a href="#contact">Contact</a></nav></header><main><div class="hero"><div class="eyebrow">CREATIVE DIGITAL STUDIO</div><h1>Ideas into <span class="accent">results.</span></h1><p>Erfan Digital Studio creates visual identities, digital content and AI-assisted creative assets for brands and independent businesses.</p><a class="cta" href="#contact">Discuss a project →</a></div><section id="services"><h2>Studio services</h2><div class="services"><article class="service"><span class="num">01 / DESIGN</span><h3>Brand &amp; Graphics</h3><p>Visual identity concepts, social media graphics and promotional design.</p></article><article class="service"><span class="num">02 / CONTENT</span><h3>Creative Content</h3><p>Campaign visuals, short-form content concepts and digital assets.</p></article><article class="service"><span class="num">03 / AI</span><h3>AI-Assisted Production</h3><p>Creative image workflows and visual concept development.</p></article><article class="service"><span class="num">04 / WEB</span><h3>Web Design</h3><p>Landing page design and digital brand presentation.</p></article></div></section><section id="contact"><div class="eyebrow">START A PROJECT</div><h2>Let's talk about your idea.</h2><p>Send a short description of your project, timeline and budget via Instagram.</p><a class="cta" href="https://www.instagram.com/1erfan.4.3/" target="_blank" rel="noopener noreferrer">Contact on Instagram →</a></section></main><footer>Erfan Digital Studio · Creative digital services</footer></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Erfan Digital Studio</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: #101010;
+        color: #f5f3ef;
+        font: 16px/1.6 Arial, sans-serif;
+      }
+
+      main,
+      header,
+      footer {
+        max-width: 1080px;
+        margin: auto;
+        padding: 24px;
+      }
+
+      header,
+      nav {
+        display: flex;
+        gap: 18px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+
+      header {
+        justify-content: space-between;
+        border-bottom: 1px solid #333;
+      }
+
+      .brand {
+        font-weight: bold;
+        letter-spacing: 1px;
+      }
+
+      a,
+      .accent,
+      .price,
+      .eyebrow {
+        color: #ff7026;
+      }
+
+      a {
+        text-decoration: none;
+      }
+
+      a:hover {
+        text-decoration: underline;
+      }
+
+      .hero {
+        padding: 60px 0 32px;
+      }
+
+      h1 {
+        font-size: clamp(44px, 9vw, 90px);
+        line-height: 1.04;
+        letter-spacing: -0.05em;
+        margin: 20px 0;
+      }
+
+      p,
+      li {
+        color: #c6c3bf;
+      }
+
+      p {
+        max-width: 680px;
+      }
+
+      .eyebrow {
+        letter-spacing: 2px;
+        font-size: 12px;
+        font-weight: bold;
+      }
+
+      section {
+        padding: 24px 0;
+        scroll-margin-top: 12px;
+      }
+
+      .plans {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 16px;
+      }
+
+      .plan {
+        background: #191919;
+        border: 1px solid #363636;
+        border-radius: 14px;
+        padding: 22px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .featured {
+        border-color: #ff7026;
+      }
+
+      .plan h4 {
+        font-size: 21px;
+        margin: 6px 0;
+      }
+
+      .price {
+        font-size: 32px;
+        font-weight: bold;
+      }
+
+      .cta,
+      button {
+        display: inline-block;
+        background: #ff7026;
+        color: #111;
+        padding: 12px 18px;
+        border: 0;
+        border-radius: 8px;
+        font-weight: bold;
+        cursor: pointer;
+      }
+
+      .plan button {
+        margin-top: auto;
+      }
+
+      button:focus-visible,
+      a:focus-visible {
+        outline: 2px solid white;
+        outline-offset: 3px;
+      }
+
+      #order {
+        white-space: pre-wrap;
+        background: #191919;
+        padding: 16px;
+        border-radius: 8px;
+        margin: 16px 0;
+      }
+
+      footer {
+        border-top: 1px solid #333;
+        color: #aaa;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">ERFAN<span class="accent">.</span> DIGITAL</div>
+      <nav>
+        <a href="#pricing">Packages</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </header>
+    <main>
+      <div class="hero">
+        <div class="eyebrow">CREATIVE DIGITAL STUDIO</div>
+        <h1>Ideas into <span class="accent">results.</span></h1>
+        <p>Erfan Digital Studio creates social media design, AI-assisted product imagery and business websites.</p>
+        <a class="cta" href="#pricing">Explore packages →</a>
+      </div>
+      <section id="pricing">
+        <div class="eyebrow">PACKAGES / USD</div>
+        <h2>Choose your package</h2>
+        <p>One revision round included. Delivery time confirmed after reviewing your brief.</p>
+        <div id="packages"></div>
+        <h3>Optional extras</h3>
+        <ul>
+          <li>Captions for 3 posts — $10</li>
+          <li>9–15 second reel from supplied images — $20</li>
+          <li>Simple logo design — $25</li>
+          <li>Additional revision round — $10</li>
+        </ul>
+        <p>Domain, paid hosting and third-party fees are separate. E-commerce, online payments and admin panels are not included. Larger projects: 50% deposit after scope confirmation.</p>
+      </section>
+      <section id="contact">
+        <div class="eyebrow">START A PROJECT</div>
+        <h2>Let's talk about your idea.</h2>
+        <p>Select a package, copy the message and send it via Instagram with your project details.</p>
+        <div id="order" aria-live="polite">Hi Erfan Digital Studio! I would like to discuss a project.</div>
+        <button id="copy">Copy order message</button>
+        <p><a class="cta" href="https://www.instagram.com/1erfan.4.3/" target="_blank" rel="noopener noreferrer">Contact on Instagram →</a></p>
+      </section>
+    </main>
+    <footer>Erfan Digital Studio · Creative digital services</footer>
+    <script>
+      const groups = [
+        [
+          'Social media design',
+          [
+            ['Starter', '1 post + 1 story', 15],
+            ['Product launch', '3 posts + 3 stories', 35],
+            ['Mini campaign', '6 posts + 6 stories', 65],
+          ],
+        ],
+        [
+          'Product imagery',
+          [
+            ['Single image', '1 promotional image', 20],
+            ['Product set', '3 images in a consistent visual style', 45],
+            ['Product campaign', '6 images + story versions', 85],
+          ],
+        ],
+        [
+          'Business websites',
+          [
+            ['Intro', '1 mobile-friendly page with contact link', 60],
+            ['Services', '1 page with about, services, portfolio and contact', 110],
+            ['Showcase', 'Up to 3 pages with gallery and contact form', 180],
+          ],
+        ],
+      ];
+
+      const root = document.getElementById('packages');
+
+      groups.forEach(([name, items]) => {
+        const heading = document.createElement('h3');
+        heading.textContent = name;
+        root.append(heading);
+
+        const grid = document.createElement('div');
+        grid.className = 'plans';
+        root.append(grid);
+
+        items.forEach(([packageName, description, price]) => {
+          const card = document.createElement('article');
+          card.className = 'plan' + (price === 35 ? ' featured' : '');
+          card.innerHTML =
+            (price === 35 ? '<span class="eyebrow">RECOMMENDED</span>' : '') +
+            '<h4>' + packageName + '</h4>' +
+            '<div class="price">$' + price + '</div>' +
+            '<p>' + description + '</p>' +
+            '<button type="button">Select package</button>';
+
+          card.querySelector('button').onclick = () => {
+            document.getElementById('order').textContent =
+              'Hi Erfan Digital Studio! I am interested in: ' +
+              name +
+              ' — ' +
+              packageName +
+              ' ($' +
+              price +
+              ')\nProject details: \nDeadline: \nBrand assets: ';
+            document.getElementById('contact').scrollIntoView({ behavior: 'smooth' });
+          };
+
+          grid.append(card);
+        });
+      });
+
+      document.getElementById('copy').onclick = async function () {
+        try {
+          await navigator.clipboard.writeText(document.getElementById('order').textContent);
+          this.textContent = 'Copied!';
+        } catch (error) {
+          this.textContent = 'Select and copy the message above';
+        }
+      };
+    </script>
+  </body>
+</html>
