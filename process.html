@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="فرایند همکاری، سفارش و تحویل خدمات Erfan Digital Studio">
+  <meta property="og:title" content="ESD — مسیر همکاری با مشتری">
+  <meta property="og:description" content="از ثبت درخواست تا تحویل نهایی، با مراحل و خروجی‌های روشن.">
+  <meta name="theme-color" content="#101216">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <title>مسیر همکاری با مشتری | Erfan Digital Studio</title>
+  <style>
+    :root {
+      --bg: #101216;
+      --panel: #191d24;
+      --line: #303744;
+      --text: #f4f6fa;
+      --muted: #a9b1bf;
+      --orange: #ff8a36;
+      --max: 1120px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: radial-gradient(ellipse at 82% 0%, #30213a 0, transparent 32%), var(--bg); color: var(--text); font: 16px/1.8 Tahoma, Arial, sans-serif; }
+    a { color: inherit; text-decoration: none; }
+    a:hover { color: var(--orange); }
+    .wrap { width: min(var(--max), calc(100% - 36px)); margin: auto; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 20px 0; border-bottom: 1px solid #ffffff18; }
+    .logo { font-weight: 900; letter-spacing: -.04em; font-size: 1.1rem; direction: ltr; }
+    .logo span, .kicker, .num { color: var(--orange); }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    button, .btn { border: 1px solid var(--line); border-radius: 11px; padding: 10px 15px; background: #ffffff08; color: var(--text); font: inherit; cursor: pointer; }
+    .btn.primary, button.primary { background: var(--orange); border-color: var(--orange); color: #171717; font-weight: 800; }
+    button:hover, .btn:hover { filter: brightness(1.08); }
+    .hero { max-width: 850px; padding: 64px 0 42px; }
+    .kicker { font-size: .78rem; letter-spacing: .12em; font-weight: 800; }
+    h1 { margin: 12px 0 18px; font-size: clamp(2.2rem, 6vw, 4.2rem); line-height: 1.15; letter-spacing: -.05em; }
+    h2 { margin: 8px 0 12px; font-size: clamp(1.6rem, 4vw, 2.4rem); line-height: 1.25; letter-spacing: -.04em; }
+    h3 { margin: 6px 0 8px; font-size: 1.1rem; }
+    h4 { margin: 16px 0 5px; color: var(--orange); font-size: .8rem; }
+    .lead, .muted { color: var(--muted); }
+    .lead { max-width: 760px; font-size: 1.08rem; }
+    section { padding: 42px 0; border-top: 1px solid #ffffff14; scroll-margin-top: 16px; }
+    .section-head { max-width: 740px; margin-bottom: 22px; }
+    .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .card { min-width: 0; padding: 19px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
+    .num { font-size: .77rem; font-weight: 900; letter-spacing: .08em; direction: ltr; text-align: right; }
+    .card p, .card li { margin: 0; color: var(--muted); font-size: .92rem; }
+    .card ul { margin: 9px 0 0; padding-inline-start: 20px; }
+    .card li + li { margin-top: 5px; }
+    .service-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 13px; }
+    .service-card { border-top: 2px solid var(--orange); }
+    .policy-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .policy h3 { margin-top: 0; }
+    .statuses { display: flex; flex-wrap: wrap; gap: 8px; }
+    .status { padding: 6px 11px; border: 1px solid var(--line); border-radius: 999px; background: #ffffff0a; color: var(--muted); font-size: .84rem; }
+    .notice { padding: 15px 17px; border: 1px solid #5f4b35; border-radius: 14px; background: #ff8a3610; color: #f5d6b7; }
+    form { display: grid; grid-template-columns: repeat(2, 1fr); gap: 13px; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field.full { grid-column: 1 / -1; }
+    label { font-size: .9rem; font-weight: 700; }
+    input, select, textarea { width: 100%; min-width: 0; padding: 12px; border: 1px solid #424b59; border-radius: 10px; background: #101216; color: var(--text); font: inherit; }
+    textarea { min-height: 110px; resize: vertical; }
+    input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+    .check { display: flex; align-items: flex-start; gap: 10px; color: var(--muted); font-size: .88rem; }
+    .check input { width: auto; margin-top: 8px; }
+    .form-actions { display: flex; grid-column: 1 / -1; flex-wrap: wrap; gap: 10px; }
+    #feedback { min-height: 1.7em; color: var(--muted); font-size: .9rem; }
+    footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding: 28px 0; border-top: 1px solid #ffffff14; color: var(--muted); font-size: .88rem; }
+    [dir="ltr"] body { font-family: Inter, Arial, sans-serif; }
+    [dir="ltr"] .num { text-align: left; }
+    [hidden] { display: none !important; }
+    @media (max-width: 900px) { .steps { grid-template-columns: repeat(2, 1fr); } .service-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 620px) {
+      .wrap { width: min(var(--max), calc(100% - 24px)); }
+      .hero { padding: 45px 0 30px; }
+      .steps, .policy-grid, form { grid-template-columns: 1fr; }
+      .field.full, .form-actions { grid-column: auto; }
+      section { padding: 32px 0; }
+      header { align-items: flex-start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="logo" href="./index.html">ERFAN<span>.</span>DIGITAL</a>
+    <div class="actions">
+      <a class="btn" href="./index.html" data-fa="صفحه اصلی ESD" data-en="ESD homepage">صفحه اصلی ESD</a>
+      <a class="btn" href="./portfolio.html" data-fa="نمونه‌کارها" data-en="Portfolio">نمونه‌کارها</a>
+      <a class="btn" href="./payment.html" data-fa="پرداخت TON" data-en="TON payment">پرداخت TON</a>
+      <button id="lang-button" type="button">English</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" style="border:0">
+      <div class="kicker" data-fa="راهنمای همکاری با مشتری" data-en="CLIENT WORKFLOW GUIDE">راهنمای همکاری با مشتری</div>
+      <h1 data-fa="از اولین درخواست تا تحویل نهایی؛ روشن، مرحله‌به‌مرحله." data-en="From first enquiry to final handoff — clear at every step.">از اولین درخواست تا تحویل نهایی؛ روشن، مرحله‌به‌مرحله.</h1>
+      <p class="lead" data-fa="پیش از شروع کار، محدوده پروژه، خروجی‌ها، قیمت و زمان تحویل به‌صورت مکتوب مشخص می‌شوند. این صفحه توضیح می‌دهد مشتری چه چیزی آماده می‌کند، ESD چه چیزی تحویل می‌دهد و تأیید در هر مرحله چگونه انجام می‌شود." data-en="Before production begins, scope, deliverables, price and delivery date are agreed in writing. This page explains what the client prepares, what ESD delivers and how each approval works.">پیش از شروع کار، محدوده پروژه، خروجی‌ها، قیمت و زمان تحویل به‌صورت مکتوب مشخص می‌شوند. این صفحه توضیح می‌دهد مشتری چه چیزی آماده می‌کند، ESD چه چیزی تحویل می‌دهد و تأیید در هر مرحله چگونه انجام می‌شود.</p>
+      <div class="actions">
+        <a class="btn primary" href="#request" data-fa="شروع درخواست پروژه" data-en="Start a project enquiry">شروع درخواست پروژه</a>
+        <a class="btn" href="#steps" data-fa="مشاهده مراحل اجرا" data-en="View the workflow">مشاهده مراحل اجرا</a>
+      </div>
+    </section>
+
+    <section id="steps">
+      <div class="section-head">
+        <div class="kicker" data-fa="مسیر اجرایی" data-en="THE WORKFLOW">مسیر اجرایی</div>
+        <h2 data-fa="۸ مرحله از درخواست تا بستن پروژه" data-en="8 steps from enquiry to project closeout">۸ مرحله از درخواست تا بستن پروژه</h2>
+        <p class="muted" data-fa="پروژه فقط پس از تأیید کتبی پیشنهاد، دریافت فایل‌های لازم و توافق درباره شرایط پرداخت وارد مرحله اجرا می‌شود." data-en="A project enters production only after written proposal approval, receipt of required materials and agreement on payment terms.">پروژه فقط پس از تأیید کتبی پیشنهاد، دریافت فایل‌های لازم و توافق درباره شرایط پرداخت وارد مرحله اجرا می‌شود.</p>
+      </div>
+      <div class="steps">
+        <article class="card"><div class="num">01 / INQUIRY</div><h3 data-fa="ارسال درخواست" data-en="Send the brief">ارسال درخواست</h3><p data-fa="خدمت را انتخاب کن و هدف، مخاطب، بستر انتشار، مهلت مدنظر و فایل‌های موجود را توضیح بده. درخواست را از طریق فرم یا ایمیل برای ESD بفرست." data-en="Choose a service and explain the goal, audience, platform, preferred deadline and available materials. Send the enquiry through the form or by email to ESD.">خدمت را انتخاب کن و هدف، مخاطب، بستر انتشار، مهلت مدنظر و فایل‌های موجود را توضیح بده. درخواست را از طریق فرم یا ایمیل برای ESD بفرست.</p></article>
+        <article class="card"><div class="num">02 / REVIEW</div><h3 data-fa="بررسی نیاز و امکان اجرا" data-en="Review and feasibility">بررسی نیاز و امکان اجرا</h3><p data-fa="تناسب خدمت، کامل‌بودن اطلاعات، فایل‌های ناقص و محدودیت‌های فنی یا زمانی بررسی می‌شوند. اگر ابهامی باشد، پیش از قیمت‌گذاری سؤال تکمیلی مطرح می‌شود." data-en="ESD checks service fit, brief completeness, missing assets and technical or timing constraints. Open questions are clarified before quoting.">تناسب خدمت، کامل‌بودن اطلاعات، فایل‌های ناقص و محدودیت‌های فنی یا زمانی بررسی می‌شوند. اگر ابهامی باشد، پیش از قیمت‌گذاری سؤال تکمیلی مطرح می‌شود.</p></article>
+        <article class="card"><div class="num">03 / PROPOSAL</div><h3 data-fa="پیشنهاد و قیمت مکتوب" data-en="Written proposal and quote">پیشنهاد و قیمت مکتوب</h3><p data-fa="خروجی‌ها، موارد خارج از تعهد، فرمت‌ها، تعداد اصلاحات، مراحل، تاریخ تحویل، مبلغ و شرایط پرداخت در پیشنهاد مکتوب درج می‌شوند." data-en="Deliverables, exclusions, formats, revision allowance, milestones, delivery date, total price and payment terms are written into the proposal.">خروجی‌ها، موارد خارج از تعهد، فرمت‌ها، تعداد اصلاحات، مراحل، تاریخ تحویل، مبلغ و شرایط پرداخت در پیشنهاد مکتوب درج می‌شوند.</p></article>
+        <article class="card"><div class="num">04 / APPROVAL</div><h3 data-fa="تأیید و شروع" data-en="Approval and kickoff">تأیید و شروع</h3><p data-fa="مشتری محدوده و قیمت را تأیید می‌کند. پیش‌پرداخت احتمالی و برنامه پرداخت توافق می‌شوند. پس از دریافت فایل‌ها و دسترسی‌های لازم، زمان‌بندی قطعی و اجرا آغاز می‌شود." data-en="The client approves the scope and quote. Any deposit and payment schedule are agreed. Once required files and access are received, the schedule is confirmed and work begins.">مشتری محدوده و قیمت را تأیید می‌کند. پیش‌پرداخت احتمالی و برنامه پرداخت توافق می‌شوند. پس از دریافت فایل‌ها و دسترسی‌های لازم، زمان‌بندی قطعی و اجرا آغاز می‌شود.</p></article>
+        <article class="card"><div class="num">05 / PRODUCTION</div><h3 data-fa="اجرا و کنترل کیفیت" data-en="Production and quality check">اجرا و کنترل کیفیت</h3><p data-fa="کار طبق شرح تأییدشده انجام می‌شود. پیش‌نمایش‌ها در نقاطی که در پیشنهاد مشخص شده ارائه می‌شوند. درخواست جدید پیش از اضافه‌شدن، از نظر هزینه و زمان بررسی می‌شود." data-en="Work follows the approved scope. Previews are shared at the milestones stated in the proposal. New requests are assessed for cost and timing before being added.">کار طبق شرح تأییدشده انجام می‌شود. پیش‌نمایش‌ها در نقاطی که در پیشنهاد مشخص شده ارائه می‌شوند. درخواست جدید پیش از اضافه‌شدن، از نظر هزینه و زمان بررسی می‌شود.</p></article>
+        <article class="card"><div class="num">06 / REVIEW</div><h3 data-fa="بازبینی و اصلاح" data-en="Review and revision">بازبینی و اصلاح</h3><p data-fa="مشتری بازخوردها را یک‌جا و در بازه توافق‌شده می‌فرستد. تعداد اصلاحات در پیشنهاد مشخص می‌شود. اصلاحات بیشتر یا تغییر مسیر تأییدشده ممکن است هزینه جدا داشته باشد." data-en="The client sends consolidated feedback within the agreed review window. The proposal states how many revision rounds are included. Additional rounds or a change of direction may cost extra.">مشتری بازخوردها را یک‌جا و در بازه توافق‌شده می‌فرستد. تعداد اصلاحات در پیشنهاد مشخص می‌شود. اصلاحات بیشتر یا تغییر مسیر تأییدشده ممکن است هزینه جدا داشته باشد.</p></article>
+        <article class="card"><div class="num">07 / HANDOFF</div><h3 data-fa="تأیید نهایی و تحویل" data-en="Final approval and handoff">تأیید نهایی و تحویل</h3><p data-fa="پس از تأیید و تسویه طبق توافق، فایل‌ها، لینک‌ها و فرمت‌های درج‌شده در پیشنهاد تحویل می‌شوند. فایل منبع و نسخه قابل‌ویرایش فقط در صورت ذکر در توافق جزو تحویل هستند." data-en="After approval and payment according to the agreed terms, ESD delivers the files, links and formats listed in the proposal. Source and editable files are included only when specified.">پس از تأیید و تسویه طبق توافق، فایل‌ها، لینک‌ها و فرمت‌های درج‌شده در پیشنهاد تحویل می‌شوند. فایل منبع و نسخه قابل‌ویرایش فقط در صورت ذکر در توافق جزو تحویل هستند.</p></article>
+        <article class="card"><div class="num">08 / AFTERCARE</div><h3 data-fa="بستن پروژه و پشتیبانی" data-en="Closeout and support">بستن پروژه و پشتیبانی</h3><p data-fa="پروژه با چک‌لیست تحویل بسته می‌شود. مغایرت خروجی با شرح تأییدشده برای اصلاح بررسی می‌شود؛ قابلیت جدید، محتوای تازه و تغییرات بعدی درخواست جداگانه‌اند." data-en="The project closes with a delivery checklist. Items that do not match the approved scope are reviewed for correction; new features, content or later changes are treated as new requests.">پروژه با چک‌لیست تحویل بسته می‌شود. مغایرت خروجی با شرح تأییدشده برای اصلاح بررسی می‌شود؛ قابلیت جدید، محتوای تازه و تغییرات بعدی درخواست جداگانه‌اند.</p></article>
+      </div>
+    </section>
+
+    <section id="deliverables">
+      <div class="section-head">
+        <div class="kicker" data-fa="چک‌لیست هر خدمت" data-en="SERVICE CHECKLISTS">چک‌لیست هر خدمت</div>
+        <h2 data-fa="برای هر نوع سفارش چه چیزی لازم است؟" data-en="What is needed for each type of project?">برای هر نوع سفارش چه چیزی لازم است؟</h2>
+        <p class="muted" data-fa="تعداد دقیق و فرمت خروجی همیشه مطابق پیشنهاد کتبی تأییدشده است." data-en="Exact quantities and output formats always follow the written proposal approved by both sides.">تعداد دقیق و فرمت خروجی همیشه مطابق پیشنهاد کتبی تأییدشده است.</p>
+      </div>
+      <div class="service-grid">
+        <article class="card service-card">
+          <div class="num">01 / SOCIAL CONTENT</div><h3 data-fa="طراحی شبکه‌های اجتماعی" data-en="Social media design">طراحی شبکه‌های اجتماعی</h3>
+          <h4 data-fa="مشتری آماده می‌کند" data-en="CLIENT PREPARES">مشتری آماده می‌کند</h4>
+          <ul><li data-fa="پلتفرم، مخاطب و هدف محتوا" data-en="Platform, audience and content goal">پلتفرم، مخاطب و هدف محتوا</li><li data-fa="لوگو، رنگ برند و نمونه بصری" data-en="Logo, brand colours and visual references">لوگو، رنگ برند و نمونه بصری</li><li data-fa="متن، قیمت، تاریخ و اطلاعات الزامی" data-en="Copy, prices, dates and required information">متن، قیمت، تاریخ و اطلاعات الزامی</li></ul>
+          <h4 data-fa="ESD تحویل می‌دهد" data-en="ESD DELIVERS">ESD تحویل می‌دهد</h4><p data-fa="تعداد پست و استوری درج‌شده در پیشنهاد، با ابعاد و فرمت خروجی توافق‌شده." data-en="The number of posts and stories listed in the proposal, in agreed dimensions and export formats.">تعداد پست و استوری درج‌شده در پیشنهاد، با ابعاد و فرمت خروجی توافق‌شده.</p>
+          <h4 data-fa="پیش از تأیید کنترل کن" data-en="CHECK BEFORE APPROVAL">پیش از تأیید کنترل کن</h4><p data-fa="املای متن، قیمت، تاریخ، لینک و شماره تماس، هماهنگی برند و خوانایی در موبایل." data-en="Spelling, prices, dates, links, contact details, brand consistency and readability on mobile.">املای متن، قیمت، تاریخ، لینک و شماره تماس، هماهنگی برند و خوانایی در موبایل.</p>
+        </article>
+        <article class="card service-card">
+          <div class="num">02 / PRODUCT VISUALS</div><h3 data-fa="تصاویر تبلیغاتی محصول" data-en="Product visuals">تصاویر تبلیغاتی محصول</h3>
+          <h4 data-fa="مشتری آماده می‌کند" data-en="CLIENT PREPARES">مشتری آماده می‌کند</h4>
+          <ul><li data-fa="عکس واضح محصول از زاویه‌های کاربردی" data-en="Clear product photos from useful angles">عکس واضح محصول از زاویه‌های کاربردی</li><li data-fa="ابعاد، ویژگی‌ها و ادعاهای دقیق محصول" data-en="Accurate dimensions, features and product claims">ابعاد، ویژگی‌ها و ادعاهای دقیق محصول</li><li data-fa="بستر انتشار، مخاطب و سبک بصری مدنظر" data-en="Target platform, audience and visual direction">بستر انتشار، مخاطب و سبک بصری مدنظر</li></ul>
+          <h4 data-fa="ESD تحویل می‌دهد" data-en="ESD DELIVERS">ESD تحویل می‌دهد</h4><p data-fa="تعداد تصاویر تبلیغاتی و نسخه‌های جانبی که صریحاً در پیشنهاد درج شده‌اند." data-en="The number of promotional images and additional versions explicitly listed in the proposal.">تعداد تصاویر تبلیغاتی و نسخه‌های جانبی که صریحاً در پیشنهاد درج شده‌اند.</p>
+          <h4 data-fa="پیش از تأیید کنترل کن" data-en="CHECK BEFORE APPROVAL">پیش از تأیید کنترل کن</h4><p data-fa="هویت محصول، رنگ، تناسب ابعاد، برچسب، ادعاها، صحت متن و برش نهایی تصویر." data-en="Product identity, colours, proportions, labels, claims, text accuracy and final crop.">هویت محصول، رنگ، تناسب ابعاد، برچسب، ادعاها، صحت متن و برش نهایی تصویر.</p>
+        </article>
+        <article class="card service-card">
+          <div class="num">03 / BUSINESS WEBSITE</div><h3 data-fa="وب‌سایت کسب‌وکار" data-en="Business website">وب‌سایت کسب‌وکار</h3>
+          <h4 data-fa="مشتری آماده می‌کند" data-en="CLIENT PREPARES">مشتری آماده می‌کند</h4>
+          <ul><li data-fa="نام کسب‌وکار، خدمات و متن تأییدشده" data-en="Business name, services and approved copy">نام کسب‌وکار، خدمات و متن تأییدشده</li><li data-fa="لوگو، عکس‌ها و دارایی‌های برند" data-en="Logo, images and brand assets">لوگو، عکس‌ها و دارایی‌های برند</li><li data-fa="اطلاعات دامنه یا هاست فقط در صورت نیاز و توافق" data-en="Domain or hosting details only when needed and agreed">اطلاعات دامنه یا هاست فقط در صورت نیاز و توافق</li></ul>
+          <h4 data-fa="ESD تحویل می‌دهد" data-en="ESD DELIVERS">ESD تحویل می‌دهد</h4><p data-fa="تعداد صفحات و بخش‌های پیشنهاد، با چیدمان سازگار با موبایل و قابلیت‌های درج‌شده." data-en="The pages and sections listed in the proposal, with a mobile-friendly layout and listed features.">تعداد صفحات و بخش‌های پیشنهاد، با چیدمان سازگار با موبایل و قابلیت‌های درج‌شده.</p>
+          <h4 data-fa="پیش از تأیید کنترل کن" data-en="CHECK BEFORE APPROVAL">پیش از تأیید کنترل کن</h4><p data-fa="محتوا، لینک‌ها، روش‌های تماس، نمایش موبایل و دسکتاپ و موارد فنی توافق‌شده." data-en="Content, links, contact methods, mobile and desktop display, and agreed technical checks.">محتوا، لینک‌ها، روش‌های تماس، نمایش موبایل و دسکتاپ و موارد فنی توافق‌شده.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="rules">
+      <div class="section-head"><div class="kicker" data-fa="قواعد همکاری" data-en="WORKING RULES">قواعد همکاری</div><h2 data-fa="مرزبندی روشن، همکاری سالم‌تر." data-en="Clear boundaries make better projects.">مرزبندی روشن، همکاری سالم‌تر.</h2></div>
+      <div class="policy-grid">
+        <article class="card policy"><h3 data-fa="اصلاح یا تغییر محدوده؟" data-en="Revision or scope change?">اصلاح یا تغییر محدوده؟</h3><p data-fa="اصلاح یعنی بهبود همان خروجی در مسیر تأییدشده؛ مثل اصلاح متن یا جابه‌جایی جزئی عناصر. ایده جدید، صفحه تازه یا تغییر مسیر پس از تأیید، تغییر محدوده است و جداگانه برآورد می‌شود." data-en="A revision refines the agreed deliverable in the approved direction, such as text correction or a small layout adjustment. A new concept, page or change of direction after approval is a scope change and is quoted separately.">اصلاح یعنی بهبود همان خروجی در مسیر تأییدشده؛ مثل اصلاح متن یا جابه‌جایی جزئی عناصر. ایده جدید، صفحه تازه یا تغییر مسیر پس از تأیید، تغییر محدوده است و جداگانه برآورد می‌شود.</p></article>
+        <article class="card policy"><h3 data-fa="مسئولیت مشتری" data-en="Client responsibilities">مسئولیت مشتری</h3><p data-fa="مشتری صحت قیمت‌ها، ادعاها و اطلاعات تجاری و حق استفاده از تصاویر، لوگو و متن‌های ارسالی را تأیید می‌کند. یک نفر باید بازخورد نهایی را یک‌جا ارائه دهد." data-en="The client confirms the accuracy of prices, claims and business information, and confirms rights to supplied images, logos and copy. One decision-maker should send consolidated feedback.">مشتری صحت قیمت‌ها، ادعاها و اطلاعات تجاری و حق استفاده از تصاویر، لوگو و متن‌های ارسالی را تأیید می‌کند. یک نفر باید بازخورد نهایی را یک‌جا ارائه دهد.</p></article>
+        <article class="card policy"><h3 data-fa="هزینه‌های جانبی" data-en="Third-party costs">هزینه‌های جانبی</h3><p data-fa="دامنه، هاست، فایل استوک، فونت، افزونه، اشتراک و هزینه سرویس‌های ثالث جدا هستند، مگر آنکه در پیشنهاد صریحاً درج شده باشند." data-en="Domains, hosting, stock assets, fonts, plugins, subscriptions and third-party platform fees are separate unless explicitly included in the proposal.">دامنه، هاست، فایل استوک، فونت، افزونه، اشتراک و هزینه سرویس‌های ثالث جدا هستند، مگر آنکه در پیشنهاد صریحاً درج شده باشند.</p></article>
+        <article class="card policy"><h3 data-fa="فایل منبع و مالکیت" data-en="Source files and ownership">فایل منبع و مالکیت</h3><p data-fa="فرمت تحویل در پیشنهاد مشخص می‌شود. فایل قابل‌ویرایش، فایل منبع، لایسنس یا انتقال مالکیت حساب‌های سرویس ثالث فقط در صورت توافق کتبی شامل تحویل است." data-en="Delivery formats are listed in the proposal. Editable/source files, licences and transfer of third-party account ownership are included only when agreed in writing.">فرمت تحویل در پیشنهاد مشخص می‌شود. فایل قابل‌ویرایش، فایل منبع، لایسنس یا انتقال مالکیت حساب‌های سرویس ثالث فقط در صورت توافق کتبی شامل تحویل است.</p></article>
+      </div>
+    </section>
+
+    <section id="statuses">
+      <div class="section-head"><div class="kicker" data-fa="وضعیت‌های پروژه" data-en="PROJECT STATUSES">وضعیت‌های پروژه</div><h2 data-fa="مراحل قابل گزارش به مشتری" data-en="Project statuses you can be updated on">مراحل قابل گزارش به مشتری</h2><p class="muted" data-fa="این برچسب‌ها برای ارتباط و مدیریت دستی پروژه پیشنهاد شده‌اند. داشبورد و تغییر خودکار وضعیت سفارش هنوز فعال نیست." data-en="These labels are suggested for manual project communication and management. An automated order dashboard and status updates are not active yet.">این برچسب‌ها برای ارتباط و مدیریت دستی پروژه پیشنهاد شده‌اند. داشبورد و تغییر خودکار وضعیت سفارش هنوز فعال نیست.</p></div>
+      <div class="statuses">
+        <span class="status" data-fa="درخواست جدید" data-en="New enquiry">درخواست جدید</span><span class="status" data-fa="در حال بررسی" data-en="Under review">در حال بررسی</span><span class="status" data-fa="منتظر اطلاعات مشتری" data-en="Waiting for client">منتظر اطلاعات مشتری</span><span class="status" data-fa="پیشنهاد ارسال شد" data-en="Proposal sent">پیشنهاد ارسال شد</span><span class="status" data-fa="تأیید و شروع" data-en="Approved / kickoff">تأیید و شروع</span><span class="status" data-fa="در حال اجرا" data-en="In production">در حال اجرا</span><span class="status" data-fa="پیش‌نمایش آماده" data-en="Preview ready">پیش‌نمایش آماده</span><span class="status" data-fa="در مرحله اصلاح" data-en="In revision">در مرحله اصلاح</span><span class="status" data-fa="تحویل نهایی" data-en="Delivered">تحویل نهایی</span><span class="status" data-fa="بسته‌شده" data-en="Closed">بسته‌شده</span>
+      </div>
+    </section>
+
+    <section id="request">
+      <div class="section-head">
+        <div class="kicker" data-fa="شروع سفارش" data-en="START A PROJECT">شروع سفارش</div>
+        <h2 data-fa="درخواستت را کامل‌تر بفرست." data-en="Send a more complete project brief.">درخواستت را کامل‌تر بفرست.</h2>
+        <p class="muted" data-fa="این فرم اطلاعات را روی سایت ذخیره یا ارسال نمی‌کند؛ فقط پیش‌نویس ایمیل را در برنامه ایمیل خودت باز می‌کند تا بررسی و ارسالش کنی." data-en="This form does not store or submit data on the website. It opens an email draft in your own email app for you to review and send.">این فرم اطلاعات را روی سایت ذخیره یا ارسال نمی‌کند؛ فقط پیش‌نویس ایمیل را در برنامه ایمیل خودت باز می‌کند تا بررسی و ارسالش کنی.</p>
+      </div>
+      <div class="card">
+        <form id="brief-form">
+          <div class="field"><label for="name" data-fa="نام و نام خانوادگی *" data-en="Your name *">نام و نام خانوادگی *</label><input id="name" name="name" maxlength="100" required autocomplete="name"></div>
+          <div class="field"><label for="email" data-fa="ایمیل تماس *" data-en="Contact email *">ایمیل تماس *</label><input id="email" name="email" type="email" maxlength="200" required autocomplete="email"></div>
+          <div class="field"><label for="business" data-fa="نام کسب‌وکار" data-en="Business name">نام کسب‌وکار</label><input id="business" name="business" maxlength="120"></div>
+          <div class="field"><label for="service" data-fa="نوع خدمت *" data-en="Service *">نوع خدمت *</label><select id="service" name="service" required><option value="" data-fa="انتخاب کن" data-en="Select one">انتخاب کن</option><option value="Social media design" data-fa="طراحی شبکه‌های اجتماعی" data-en="Social media design">طراحی شبکه‌های اجتماعی</option><option value="Product visuals" data-fa="تصاویر محصول" data-en="Product visuals">تصاویر محصول</option><option value="Business website" data-fa="وب‌سایت کسب‌وکار" data-en="Business website">وب‌سایت کسب‌وکار</option><option value="Other / consultation" data-fa="سایر / مشاوره" data-en="Other / consultation">سایر / مشاوره</option></select></div>
+          <div class="field"><label for="package" data-fa="پکیج مدنظر (اختیاری)" data-en="Preferred package (optional)">پکیج مدنظر (اختیاری)</label><input id="package" name="package" maxlength="150" data-placeholder-fa="نام پکیج یا مبلغ حدودی" data-placeholder-en="Package name or approximate amount" placeholder="نام پکیج یا مبلغ حدودی"></div>
+          <div class="field"><label for="platform" data-fa="بستر یا محل استفاده" data-en="Platform or intended use">بستر یا محل استفاده</label><input id="platform" name="platform" maxlength="150" data-placeholder-fa="اینستاگرام، وب‌سایت، چاپ و..." data-placeholder-en="Instagram, website, print..." placeholder="اینستاگرام، وب‌سایت، چاپ و..."></div>
+          <div class="field"><label for="deadline" data-fa="مهلت مدنظر" data-en="Preferred deadline">مهلت مدنظر</label><input id="deadline" name="deadline" maxlength="100" data-placeholder-fa="تاریخ یا بازه زمانی" data-placeholder-en="Date or timeframe" placeholder="تاریخ یا بازه زمانی"></div>
+          <div class="field"><label for="budget" data-fa="بودجه تقریبی" data-en="Approximate budget">بودجه تقریبی</label><input id="budget" name="budget" maxlength="100" data-placeholder-fa="دلار یا ارز دیگر" data-placeholder-en="USD / other currency" placeholder="دلار یا ارز دیگر"></div>
+          <div class="field full"><label for="goal" data-fa="هدف پروژه و خروجی مورد انتظار *" data-en="Project goal and expected result *">هدف پروژه و خروجی مورد انتظار *</label><textarea id="goal" name="goal" maxlength="3000" required data-placeholder-fa="چه مسئله‌ای را می‌خواهی حل کنی؟ چه چیزی باید تحویل بگیری؟" data-placeholder-en="What problem should be solved? What should be delivered?" placeholder="چه مسئله‌ای را می‌خواهی حل کنی؟ چه چیزی باید تحویل بگیری؟"></textarea></div>
+          <div class="field full"><label for="references" data-fa="لینک نمونه‌ها یا فایل‌های مرجع" data-en="Reference links or materials">لینک نمونه‌ها یا فایل‌های مرجع</label><textarea id="references" name="references" maxlength="2000" data-placeholder-fa="لینک سایت، پست، محصول یا پوشه فایل‌ها" data-placeholder-en="Website, post, product or file links" placeholder="لینک سایت، پست، محصول یا پوشه فایل‌ها"></textarea></div>
+          <div class="field full"><label for="notes" data-fa="توضیحات تکمیلی" data-en="Additional notes">توضیحات تکمیلی</label><textarea id="notes" name="notes" maxlength="2000"></textarea></div>
+          <label class="check field full"><input type="checkbox" id="rights" required><span data-fa="تأیید می‌کنم اطلاعات ارسالی تا حد اختیار من صحیح است و حق ارائه یا استفاده از فایل‌های مرجع را دارم. *" data-en="I confirm, to the best of my authority, that the supplied information is accurate and I have the right to provide or use the referenced materials. *">تأیید می‌کنم اطلاعات ارسالی تا حد اختیار من صحیح است و حق ارائه یا استفاده از فایل‌های مرجع را دارم. *</span></label>
+          <div class="form-actions"><button class="primary" type="submit" data-fa="آماده‌سازی ایمیل درخواست" data-en="Prepare enquiry email">آماده‌سازی ایمیل درخواست</button><button type="button" id="copy-button" data-fa="کپی متن درخواست" data-en="Copy project brief">کپی متن درخواست</button></div>
+          <p id="feedback" class="field full" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+
+    <section>
+      <div class="notice" data-fa="شفافیت وضعیت فعلی: این صفحه اطلاعات را ذخیره نمی‌کند و پرداخت یا ثبت خودکار سفارش انجام نمی‌دهد. فرم فقط پیش‌نویس ایمیل می‌سازد. پرداخت TON جداگانه است و این صفحه هیچ تراکنشی را تأیید نمی‌کند." data-en="Current capability: this page does not store information, submit an order automatically or process payment. The form only prepares an email draft. TON payment is separate, and this page does not verify transactions.">شفافیت وضعیت فعلی: این صفحه اطلاعات را ذخیره نمی‌کند و پرداخت یا ثبت خودکار سفارش انجام نمی‌دهد. فرم فقط پیش‌نویس ایمیل می‌سازد. پرداخت TON جداگانه است و این صفحه هیچ تراکنشی را تأیید نمی‌کند.</div>
+    </section>
+  </main>
+
+  <footer>
+    <span>© <span id="year"></span> Erfan Digital Studio</span>
+    <span><a href="mailto:eserfan612@gmail.com">eserfan612@gmail.com</a> · <a href="https://www.instagram.com/1erfan.4.3/" target="_blank" rel="noopener noreferrer">Instagram</a></span>
+  </footer>
+</div>
+
+<script>
+  let language = "fa";
+  const form = document.getElementById("brief-form");
+  const value = (id) => document.getElementById(id).value.trim();
+
+  function briefText() {
+    const labels = language === "fa"
+      ? { title: "درخواست پروژه برای Erfan Digital Studio", name: "نام", email: "ایمیل", business: "کسب‌وکار", service: "خدمت", pack: "پکیج", platform: "بستر استفاده", deadline: "مهلت", budget: "بودجه", goal: "هدف و خروجی مورد انتظار", references: "لینک‌ها و مراجع", notes: "توضیحات" }
+      : { title: "Project enquiry — Erfan Digital Studio", name: "Name", email: "Email", business: "Business", service: "Service", pack: "Package", platform: "Platform", deadline: "Deadline", budget: "Budget", goal: "Goal and expected result", references: "References", notes: "Notes" };
+    const fields = [
+      ["name", labels.name], ["email", labels.email], ["business", labels.business],
+      ["package", labels.pack], ["platform", labels.platform],
+      ["deadline", labels.deadline], ["budget", labels.budget], ["goal", labels.goal],
+      ["references", labels.references], ["notes", labels.notes]
+    ];
+    const details = fields.map(([id, label]) => `${label}: ${value(id) || "—"}`);
+    details.splice(3, 0, `${labels.service}: ${document.getElementById("service").selectedOptions[0].textContent}`);
+    return `${labels.title}\n\n${details.join("\n")}`;
+  }
+
+  function fallbackCopy(text) {
+    const area = document.createElement("textarea");
+    area.value = text;
+    document.body.append(area);
+    area.select();
+    let copied = false;
+    try { copied = document.execCommand("copy"); } catch {}
+    area.remove();
+    document.getElementById("feedback").textContent = copied
+      ? (language === "fa" ? "متن درخواست کپی شد." : "Project brief copied.")
+      : (language === "fa" ? "کپی خودکار نشد؛ لطفاً اطلاعات را دستی کپی کن." : "Automatic copy failed; please copy the details manually.");
+  }
+
+  document.getElementById("copy-button").addEventListener("click", () => {
+    const text = briefText();
+    if (!navigator.clipboard?.writeText) {
+      fallbackCopy(text);
+      return;
+    }
+    navigator.clipboard.writeText(text)
+      .then(() => { document.getElementById("feedback").textContent = language === "fa" ? "متن درخواست کپی شد." : "Project brief copied."; })
+      .catch(() => fallbackCopy(text));
+  });
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (!form.reportValidity()) return;
+    document.getElementById("feedback").textContent = language === "fa"
+      ? "پیش‌نویس ایمیل باز می‌شود؛ لطفاً آن را بررسی و خودت ارسال کن."
+      : "Your email draft is opening; please review and send it yourself.";
+    const subject = encodeURIComponent(language === "fa" ? "درخواست پروژه ESD" : "ESD project enquiry");
+    const body = encodeURIComponent(briefText());
+    window.location.href = `mailto:eserfan612@gmail.com?subject=${subject}&body=${body}`;
+  });
+
+  document.getElementById("lang-button").addEventListener("click", () => {
+    language = language === "fa" ? "en" : "fa";
+    document.documentElement.lang = language;
+    document.documentElement.dir = language === "fa" ? "rtl" : "ltr";
+    document.querySelectorAll("[data-fa]").forEach((element) => {
+      element.textContent = element.dataset[language];
+    });
+    document.querySelectorAll("[data-placeholder-fa]").forEach((element) => {
+      element.placeholder = element.dataset[`placeholder${language === "fa" ? "Fa" : "En"}`];
+    });
+    document.getElementById("lang-button").textContent = language === "fa" ? "English" : "فارسی";
+  });
+
+  document.getElementById("year").textContent = new Date().getFullYear();
+</script>
+</body>
+</html>

@@ -1,1 +1,524 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><title>ESD | Erfan Digital Studio</title><style>*{box-sizing:border-box}body{margin:0;background:#101010;color:#f5f3ef;font:16px/1.6 Arial,sans-serif}main,header,footer{max-width:1000px;margin:auto;padding:24px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #333;gap:12px;flex-wrap:wrap}.brand{font-size:24px;font-weight:800}small,p{color:#c6c3bf}a,.accent{color:#ff7026}a{text-decoration:none}h1{font-size:clamp(48px,9vw,92px);line-height:1.04;letter-spacing:-.05em;margin:20px 0}.hero{padding:60px 0}.eyebrow{color:#ff7026;letter-spacing:3px;font-size:12px;font-weight:bold}.cta,button{display:inline-block;background:#ff7026;color:#111;padding:14px 20px;border:0;border-radius:8px;font-weight:bold;cursor:pointer}.services{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.service,form{background:#191919;border:1px solid #363636;padding:20px;border-radius:14px}.service h3{margin:8px 0}.service button{background:transparent;color:#ff7026;border:1px solid #ff7026}section{padding:24px 0}label{display:block;margin:12px 0}input,select,textarea{width:100%;padding:12px;background:#101010;color:white;border:1px solid #555;border-radius:6px;font:inherit}textarea{min-height:110px}footer{border-top:1px solid #333;color:#aaa}a:focus-visible,button:focus-visible{outline:2px solid white}</style></head><body><header><div class="brand">ESD<span class="accent">.</span> <small>ERFAN DIGITAL</small></div><nav><a href="#services">Services</a> · <a href="#brief">Start a project</a></nav></header><main><div class="hero"><div class="eyebrow">CREATIVE DIGITAL STUDIO</div><h1>Ideas into <span class="accent">results.</span></h1><p>Erfan Digital Studio creates visual identities, digital content and AI-assisted creative assets for brands and independent businesses.</p><a class="cta" href="#services">Explore services →</a></div><section id="services"><h2>Studio services</h2><div class="services" id="cards"></div></section><section id="brief"><h2>Start a project</h2><p>Prepare your request and contact the studio on Instagram. Pricing and delivery are agreed after review.</p><form id="form"><label>Service<select id="service"></select></label><label>Project description<textarea id="details" required placeholder="What do you need?"></textarea></label><label>Timeline<input id="timeline" placeholder="Preferred delivery date"></label><label>Budget (optional)<input id="budget" placeholder="Your budget"></label><button type="submit">Prepare brief</button><div id="output" hidden><label>Your brief<textarea id="brieftext" readonly></textarea></label><button type="button" id="copy">Copy brief</button> <a class="cta" href="https://www.instagram.com/1erfan.4.3/" target="_blank" rel="noopener noreferrer">Open Instagram</a><p id="status" role="status"></p></div></form></section></main><footer>ESD · Erfan Digital Studio</footer><script>const items=[['Brand & Graphics','Visual identity concepts, social media graphics and promotional design.'],['Creative Content','Campaign visuals, short-form content concepts and digital assets.'],['AI-Assisted Production','Creative image workflows and visual concept development.'],['Web Design','Landing page design and digital brand presentation.']];const sel=document.getElementById('service');items.forEach(([name,desc],i)=>{const a=document.createElement('article');a.className='service';const n=document.createElement('span');n.className='accent';n.textContent='0'+(i+1);const h=document.createElement('h3');h.textContent=name;const p=document.createElement('p');p.textContent=desc;const b=document.createElement('button');b.textContent='Select service';b.type='button';b.onclick=()=>{sel.value=name;document.getElementById('brief').scrollIntoView()};a.append(n,h,p,b);document.getElementById('cards').append(a);sel.add(new Option(name,name))});document.getElementById('form').onsubmit=e=>{e.preventDefault();document.getElementById('brieftext').value='ESD project inquiry\nService: '+sel.value+'\nProject: '+document.getElementById('details').value+'\nTimeline: '+document.getElementById('timeline').value+'\nBudget: '+document.getElementById('budget').value;document.getElementById('output').hidden=false};document.getElementById('copy').onclick=async()=>{const t=document.getElementById('brieftext');try{await navigator.clipboard.writeText(t.value);document.getElementById('status').textContent='Copied. Paste into Instagram.'}catch(e){t.focus();t.select();document.getElementById('status').textContent='Select and copy the brief manually.'}};</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Erfan Digital Studio creates visual identities, digital content and websites for brands and independent businesses.">
+  <meta name="theme-color" content="#101010">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <title>Erfan Digital Studio | Ideas into results</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101010;
+      --panel: #191919;
+      --line: #363636;
+      --text: #f5f3ef;
+      --muted: #c6c3bf;
+      --accent: #ff7026;
+      font: 16px/1.6 Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    button, input, select, textarea { font: inherit; }
+    .wrap { width: min(1000px, calc(100% - 40px)); margin: auto; }
+    header { border-bottom: 1px solid var(--line); }
+    .nav { min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .brand { color: var(--text); font-size: 1.25rem; font-weight: 800; }
+    .brand span, .accent { color: var(--accent); }
+    nav { display: flex; gap: 20px; }
+    .hero { padding: 76px 0 64px; }
+    .eyebrow { color: var(--accent); font-size: .78rem; font-weight: 700; letter-spacing: .18em; }
+    h1 { max-width: 800px; margin: 16px 0; font-size: clamp(3rem, 9vw, 6rem); line-height: 1; letter-spacing: -.055em; }
+    h2 { margin: 0 0 12px; font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.1; }
+    p { color: var(--muted); }
+    .lead { max-width: 680px; font-size: 1.15rem; }
+    .button { display: inline-flex; align-items: center; justify-content: center; padding: 12px 18px; border: 1px solid var(--accent); border-radius: 8px; background: var(--accent); color: #111; font-weight: 700; cursor: pointer; }
+    .button:hover { background: #ff8a4e; text-decoration: none; }
+    .button.secondary { border-color: #555; background: transparent; color: var(--text); }
+    .button.secondary:hover { border-color: var(--accent); color: var(--accent); }
+    .button:disabled { cursor: wait; opacity: .65; }
+    section { padding: 36px 0 54px; border-top: 1px solid #ffffff18; scroll-margin-top: 24px; }
+    .services { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 24px; }
+    .service, form { padding: 20px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+    .service h3 { margin: 8px 0; }
+    .service p { margin-bottom: 0; font-size: .94rem; }
+    form { max-width: 720px; }
+    .auth-modes { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0; }
+    #client-panel:not([hidden]) { padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+    .record { margin: 10px 0; padding: 14px; border: 1px solid var(--line); border-radius: 9px; overflow-wrap: anywhere; }
+    .record h3 { margin: 0 0 6px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field.full { grid-column: 1 / -1; }
+    label { font-size: .92rem; font-weight: 700; }
+    .notice { padding: 14px 16px; border: 1px solid #5f4b35; border-radius: 12px; background: #ff8a3610; color: #f5d6b7; }
+    input, select, textarea { width: 100%; padding: 11px 12px; border: 1px solid #555; border-radius: 7px; background: var(--bg); color: var(--text); }
+    textarea { min-height: 130px; resize: vertical; }
+    input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible, button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+    .privacy-note, .status { font-size: .9rem; }
+    .status { min-height: 1.6em; }
+    .honeypot { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+    footer { padding: 24px 0; border-top: 1px solid var(--line); color: var(--muted); }
+    @media (max-width: 760px) { .services { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 520px) {
+      .wrap { width: min(100% - 28px, 1000px); }
+      .nav { min-height: 64px; flex-wrap: wrap; padding: 12px 0; }
+      nav { gap: 12px; font-size: .9rem; }
+      .hero { padding: 54px 0 44px; }
+      .services, .form-grid { grid-template-columns: 1fr; }
+      .field.full { grid-column: auto; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="#top">ESD<span>.</span> <small>ERFAN DIGITAL</small></a>
+      <nav aria-label="Main navigation">
+        <a href="#services">Services</a>
+        <a href="#account">Client login</a>
+        <a href="#brief">Start a project</a>
+        <a href="./portfolio.html">Portfolio</a>
+        <a href="./process.html">Client process</a>
+        <a href="./payment.html">TON payment</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="wrap">
+    <div class="hero">
+      <div class="eyebrow">CREATIVE DIGITAL STUDIO</div>
+      <h1>Ideas into <span class="accent">results.</span></h1>
+      <p class="lead">Erfan Digital Studio creates visual identities, digital content and websites for brands and independent businesses.</p>
+      <a class="button" href="#brief">Tell us about your project</a>
+    </div>
+
+    <section id="services">
+      <div class="eyebrow">WHAT WE DO</div>
+      <h2>Studio services</h2>
+      <div class="services" id="service-cards">
+        <article class="service">
+          <span class="accent">01</span>
+          <h3>Brand &amp; Graphics</h3>
+          <p>Visual identity concepts, social media graphics and promotional design.</p>
+        </article>
+        <article class="service">
+          <span class="accent">02</span>
+          <h3>Creative Content</h3>
+          <p>Campaign visuals, short-form content concepts and digital assets.</p>
+        </article>
+        <article class="service">
+          <span class="accent">03</span>
+          <h3>AI-Assisted Production</h3>
+          <p>Creative image workflows and visual concept development.</p>
+        </article>
+        <article class="service">
+          <span class="accent">04</span>
+          <h3>Web Design</h3>
+          <p>Landing page design and digital brand presentation.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="account">
+      <div class="eyebrow">CLIENT AREA</div>
+      <h2>Client account</h2>
+      <p>Customer sign-in, order history and support tickets are being set up.</p>
+      <p id="portal-unavailable" class="notice">The client portal is not active yet. To send a project request, use the project brief form on the <a href="./process.html#request">client process page</a> or email <a href="mailto:eserfan612@gmail.com">the studio</a>.</p>
+      <p id="account-privacy" class="privacy-note" hidden>Email addresses and project details are processed by Cloudflare and Resend to provide client accounts and email delivery. Do not submit passwords, payment details or identity documents.</p>
+      <div id="auth-panel" hidden>
+        <div class="auth-modes" role="group" aria-label="Account access mode">
+          <button class="button" type="button" data-auth-mode="login" aria-pressed="true">Sign in</button>
+          <button class="button secondary" type="button" data-auth-mode="register" aria-pressed="false">Create account</button>
+        </div>
+        <form id="code-request-form">
+          <div class="form-grid">
+            <div class="field full" id="account-name-field" hidden>
+              <label for="account-name">Your name</label>
+              <input id="account-name" name="name" autocomplete="name" maxlength="100">
+            </div>
+            <div class="field full">
+              <label for="account-email">Email</label>
+              <input id="account-email" name="email" type="email" autocomplete="email" maxlength="200" required>
+            </div>
+            <div class="field full">
+              <button class="button" id="request-code-button" type="submit">Email me a sign-in code</button>
+              <p class="status" id="code-request-status" role="status" aria-live="polite"></p>
+            </div>
+          </div>
+        </form>
+        <form id="code-verify-form" hidden>
+          <div class="field">
+            <label for="verification-code">One-time email code</label>
+            <input id="verification-code" name="code" inputmode="numeric" autocomplete="one-time-code" minlength="6" maxlength="6" pattern="[0-9]{6}" required>
+          </div>
+          <button class="button" id="verify-code-button" type="submit">Verify and sign in</button>
+          <button class="button secondary" id="back-to-email" type="button">Use a different email</button>
+          <p class="status" id="code-verify-status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+      <div id="client-panel" hidden>
+        <p id="welcome-message"></p>
+        <div class="auth-modes" role="group" aria-label="Client records">
+          <button class="button" type="button" data-account-view="orders" aria-pressed="true">My project requests</button>
+          <button class="button secondary" type="button" data-account-view="tickets" aria-pressed="false">Support tickets</button>
+          <button class="button secondary" id="logout-button" type="button">Sign out</button>
+        </div>
+        <p class="status" id="records-status" role="status" aria-live="polite"></p>
+        <div id="records-list" aria-live="polite"></div>
+        <form id="ticket-form" hidden>
+          <h3>Open a support ticket</h3>
+          <div class="form-grid">
+            <div class="field full">
+              <label for="ticket-subject">Subject</label>
+              <input id="ticket-subject" name="subject" maxlength="120" required>
+            </div>
+            <div class="field full">
+              <label for="ticket-message">Message</label>
+              <textarea id="ticket-message" name="message" minlength="5" maxlength="1500" required></textarea>
+            </div>
+            <div class="field full">
+              <button class="button" id="ticket-button" type="submit">Send support ticket</button>
+              <p class="status" id="ticket-status" role="status" aria-live="polite"></p>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section id="brief">
+      <div class="eyebrow">PROJECT INQUIRY</div>
+      <h2>Start a project</h2>
+      <p>Pricing and delivery are agreed in writing after the project scope is reviewed.</p>
+      <p id="project-fallback">The online project form will be available when client accounts are activated. For now, <a href="./process.html#request">prepare an email project brief</a> or contact <a href="mailto:eserfan612@gmail.com">the studio</a>.</p>
+      <form id="project-form" hidden>
+        <div class="form-grid">
+          <div class="field full">
+            <label for="service">Service</label>
+            <select id="service" name="service" required>
+              <option value="" selected disabled>Select a service</option>
+              <option>Brand &amp; Graphics</option>
+              <option>Creative Content</option>
+              <option>AI-Assisted Production</option>
+              <option>Web Design</option>
+              <option>Other / not sure yet</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label for="details">Project description</label>
+            <textarea id="details" name="details" minlength="15" maxlength="3000" required placeholder="What would you like to create?"></textarea>
+          </div>
+          <div class="field">
+            <label for="timeline">Preferred timeline</label>
+            <input id="timeline" name="timeline" maxlength="100" placeholder="For example, sometime in June">
+          </div>
+          <div class="field">
+            <label for="budget">Budget (optional)</label>
+            <input id="budget" name="budget" maxlength="100" placeholder="Your approximate budget">
+          </div>
+          <div class="field full">
+            <button class="button" id="submit-button" type="submit">Submit project request</button>
+            <p class="privacy-note">Project requests are saved to your client account and sent to the studio for review. Do not include passwords, payment details or sensitive personal information.</p>
+            <p class="status" id="form-status" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">ESD · Erfan Digital Studio · <a href="mailto:eserfan612@gmail.com">Contact the studio</a> · <a href="https://www.instagram.com/1erfan.4.3/" target="_blank" rel="noopener noreferrer">Instagram</a></div>
+  </footer>
+
+  <script>window.ESD_API_BASE = "";</script>
+  <script>
+    // Set window.ESD_API_BASE to the deployed Cloudflare Worker URL before this script.
+    const apiBase = () => window.ESD_API_BASE || "";
+    const portalEnabled = Boolean(apiBase());
+    document.getElementById("portal-unavailable").hidden = portalEnabled;
+    document.getElementById("account-privacy").hidden = !portalEnabled;
+    document.getElementById("auth-panel").hidden = !portalEnabled;
+    document.getElementById("project-fallback").hidden = portalEnabled;
+    document.getElementById("project-form").hidden = !portalEnabled;
+    const apiTokenKey = "esd_client_session";
+    let sessionToken = sessionStorage.getItem(apiTokenKey) || "";
+    let authMode = "login";
+    let pendingEmail = "";
+    let currentView = "orders";
+
+    async function api(path, options = {}) {
+      const base = apiBase();
+      if (!base) throw new Error("The client portal is not connected yet. Please email eserfan612@gmail.com.");
+      const response = await fetch(`${base.replace(/\/$/, "")}${path}`, {
+        ...options,
+        headers: {
+          "Content-Type": "application/json",
+          ...(sessionToken ? { Authorization: `Bearer ${sessionToken}` } : {}),
+          ...(options.headers || {})
+        }
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const error = new Error(result.error || "The request could not be completed. Please try again.");
+        error.status = response.status;
+        throw error;
+      }
+      return result;
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      const isRegistering = mode === "register";
+      const name = document.getElementById("account-name");
+      document.getElementById("account-name-field").hidden = !isRegistering;
+      name.required = isRegistering;
+      document.querySelectorAll("[data-auth-mode]").forEach((button) => {
+        const active = button.dataset.authMode === mode;
+        button.setAttribute("aria-pressed", String(active));
+        button.classList.toggle("secondary", !active);
+      });
+      document.getElementById("request-code-button").textContent =
+        isRegistering ? "Email me a verification code" : "Email me a sign-in code";
+      document.getElementById("code-request-status").textContent = "";
+    }
+
+    function setAccountView(view) {
+      currentView = view;
+      document.querySelectorAll("[data-account-view]").forEach((button) => {
+        const active = button.dataset.accountView === view;
+        button.setAttribute("aria-pressed", String(active));
+        button.classList.toggle("secondary", !active);
+      });
+      document.getElementById("ticket-form").hidden = view !== "tickets";
+      loadRecords();
+    }
+
+    function renderRecords(items) {
+      const list = document.getElementById("records-list");
+      list.replaceChildren();
+      if (!items.length) {
+        list.textContent = currentView === "orders"
+          ? "No project requests yet."
+          : "No support tickets yet.";
+        return;
+      }
+
+      for (const item of items) {
+        const card = document.createElement("article");
+        card.className = "record";
+        const title = document.createElement("h3");
+        title.textContent = currentView === "orders"
+          ? `${item.service} · ${item.status}`
+          : `${item.subject} · ${item.status}`;
+        const reference = document.createElement("p");
+        reference.textContent = currentView === "orders"
+          ? `Reference: ${item.reference}`
+          : `Ticket: ${item.code}`;
+        const date = document.createElement("p");
+        date.textContent = `Created: ${item.created_at}`;
+        card.append(title, reference, date);
+        list.append(card);
+      }
+    }
+
+    async function loadRecords() {
+      const recordsStatus = document.getElementById("records-status");
+      recordsStatus.textContent = "Loading…";
+      try {
+        const result = await api(currentView === "orders" ? "/api/orders" : "/api/tickets");
+        renderRecords(result.items || []);
+        recordsStatus.textContent = "";
+      } catch (error) {
+        if (error.status === 401) {
+          signOut(false);
+          document.getElementById("code-request-status").textContent = "Your session expired. Please sign in again.";
+        } else {
+          recordsStatus.textContent = error.message;
+        }
+      }
+    }
+
+    async function loadClient() {
+      try {
+        const result = await api("/api/me");
+        document.getElementById("auth-panel").hidden = true;
+        document.getElementById("client-panel").hidden = false;
+        document.getElementById("welcome-message").textContent =
+          `Signed in as ${result.user.name} · ${result.user.email}`;
+        await loadRecords();
+      } catch (error) {
+        if (error.status === 401) {
+          signOut(false);
+          document.getElementById("code-request-status").textContent = "Your session expired. Please sign in again.";
+        } else {
+          document.getElementById("code-request-status").textContent = error.message;
+        }
+      }
+    }
+
+    function signOut(revoke = true) {
+      const oldToken = sessionToken;
+      sessionToken = "";
+      sessionStorage.removeItem(apiTokenKey);
+      document.getElementById("client-panel").hidden = true;
+      document.getElementById("auth-panel").hidden = false;
+      document.getElementById("code-request-form").reset();
+      document.getElementById("code-request-form").hidden = false;
+      document.getElementById("code-verify-form").reset();
+      document.getElementById("code-verify-form").hidden = true;
+      document.getElementById("code-request-status").textContent = "";
+      document.getElementById("code-verify-status").textContent = "";
+      setAuthMode("login");
+      if (revoke && oldToken && apiBase()) {
+        fetch(`${apiBase().replace(/\/$/, "")}/api/auth/logout`, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${oldToken}` }
+        }).catch(() => {
+          document.getElementById("code-request-status").textContent =
+            "Signed out locally, but server sign-out could not be confirmed. The session will expire automatically.";
+        });
+      }
+    }
+
+    document.querySelectorAll("[data-auth-mode]").forEach((button) => {
+      button.addEventListener("click", () => setAuthMode(button.dataset.authMode));
+    });
+
+    document.getElementById("code-request-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const status = document.getElementById("code-request-status");
+      const button = document.getElementById("request-code-button");
+      if (!event.currentTarget.reportValidity()) return;
+      status.textContent = "";
+      button.disabled = true;
+      try {
+        const email = document.getElementById("account-email").value.trim().toLowerCase();
+        await api("/api/auth/request-code", {
+          method: "POST",
+          body: JSON.stringify({
+            email,
+            name: document.getElementById("account-name").value.trim(),
+            mode: authMode
+          })
+        });
+        pendingEmail = email;
+        document.getElementById("code-request-form").hidden = true;
+        document.getElementById("code-verify-form").hidden = false;
+        document.getElementById("code-verify-status").textContent =
+          `Check ${pendingEmail} for a one-time code. It expires in 10 minutes.`;
+        document.getElementById("verification-code").focus();
+      } catch (error) {
+        status.textContent = error.message;
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    document.getElementById("code-verify-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const verificationForm = event.currentTarget;
+      const status = document.getElementById("code-verify-status");
+      const button = document.getElementById("verify-code-button");
+      if (!verificationForm.reportValidity()) return;
+      status.textContent = "";
+      button.disabled = true;
+      try {
+        const result = await api("/api/auth/verify-code", {
+          method: "POST",
+          body: JSON.stringify({
+            email: pendingEmail,
+            code: document.getElementById("verification-code").value.trim()
+          })
+        });
+        sessionToken = result.token;
+        sessionStorage.setItem(apiTokenKey, sessionToken);
+        verificationForm.reset();
+        document.getElementById("code-verify-form").hidden = true;
+        currentView = "orders";
+        await loadClient();
+      } catch (error) {
+        status.textContent = error.message;
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    document.getElementById("back-to-email").addEventListener("click", () => {
+      document.getElementById("code-verify-form").hidden = true;
+      document.getElementById("code-request-form").hidden = false;
+      document.getElementById("code-verify-status").textContent = "";
+    });
+
+    document.querySelectorAll("[data-account-view]").forEach((button) => {
+      button.addEventListener("click", () => setAccountView(button.dataset.accountView));
+    });
+    document.getElementById("logout-button").addEventListener("click", () => signOut());
+
+    document.getElementById("project-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const projectForm = event.currentTarget;
+      const status = document.getElementById("form-status");
+      const button = document.getElementById("submit-button");
+      if (!projectForm.reportValidity()) return;
+      status.textContent = "";
+      if (!sessionToken) {
+        status.textContent = "Sign in or create a client account before submitting a project request.";
+        document.getElementById("account").scrollIntoView({ behavior: "smooth" });
+        return;
+      }
+      button.disabled = true;
+      try {
+        const formData = new FormData(projectForm);
+        const result = await api("/api/orders", {
+          method: "POST",
+          body: JSON.stringify(Object.fromEntries(formData))
+        });
+        projectForm.reset();
+        status.textContent = result.notificationSent === false
+          ? `Saved to your account (${result.reference}), but the studio email alert failed. Please also email eserfan612@gmail.com.`
+          : `Project request received. Reference: ${result.reference}`;
+        if (currentView === "orders") await loadRecords();
+      } catch (error) {
+        status.textContent = error.message;
+        if (error.status === 401) signOut(false);
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    document.getElementById("ticket-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const ticketForm = event.currentTarget;
+      const status = document.getElementById("ticket-status");
+      const button = document.getElementById("ticket-button");
+      if (!ticketForm.reportValidity()) return;
+      status.textContent = "";
+      button.disabled = true;
+      try {
+        const result = await api("/api/tickets", {
+          method: "POST",
+          body: JSON.stringify(Object.fromEntries(new FormData(ticketForm)))
+        });
+        ticketForm.reset();
+        status.textContent = result.notificationSent === false
+          ? `Saved to your account (${result.code}), but the studio email alert failed. Please also email eserfan612@gmail.com.`
+          : `Support ticket received. Reference: ${result.code}`;
+        await loadRecords();
+      } catch (error) {
+        status.textContent = error.message;
+        if (error.status === 401) signOut(false);
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    if (sessionToken && portalEnabled) loadClient();
+  </script>
+</body>
+</html>
