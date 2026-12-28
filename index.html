@@ -110,6 +110,8 @@
     input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible, button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
     .privacy-note, .status { font-size: .9rem; }
     .status { min-height: 1.6em; }
+    #assistant-form { margin-top: 20px; }
+    #assistant-answer { margin-top: 14px; padding: 14px; border: 1px solid var(--line); border-radius: 9px; white-space: pre-wrap; }
     .honeypot { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
     footer { padding: 24px 0; border-top: 1px solid var(--line); color: var(--muted); }
     @media (max-width: 900px) {
@@ -235,6 +237,23 @@
           <p>Landing page design and digital brand presentation.</p>
         </article>
       </div>
+    </section>
+
+    <section id="assistant">
+      <div class="eyebrow">QUICK QUESTIONS</div>
+      <h2>Ask the studio assistant</h2>
+      <p>Ask about our services and how a project begins. For a quote or a project-specific answer, contact the studio directly.</p>
+      <p id="assistant-unavailable" class="notice">The AI assistant is not connected yet. Email <a href="mailto:eserfan612@gmail.com">the studio</a> with your question.</p>
+      <form id="assistant-form" hidden>
+        <div class="field">
+          <label for="assistant-question">Your question</label>
+          <textarea id="assistant-question" maxlength="1000" minlength="2" required placeholder="Ask about our services or process"></textarea>
+        </div>
+        <button class="button" id="assistant-button" type="submit">Ask</button>
+        <p class="privacy-note">When active, your question is sent to Cloudflare and OpenAI to generate an answer. Do not include personal, payment, login or confidential information.</p>
+        <p id="assistant-status" class="status" role="status" aria-live="polite"></p>
+        <div id="assistant-answer" hidden aria-live="polite"></div>
+      </form>
     </section>
 
     <section id="account">
@@ -364,6 +383,8 @@
     // Set window.ESD_API_BASE to the deployed Cloudflare Worker URL before this script.
     const apiBase = () => window.ESD_API_BASE || "";
     const portalEnabled = Boolean(apiBase());
+    document.getElementById("assistant-unavailable").hidden = portalEnabled;
+    document.getElementById("assistant-form").hidden = !portalEnabled;
     document.getElementById("portal-unavailable").hidden = portalEnabled;
     document.getElementById("account-privacy").hidden = !portalEnabled;
     document.getElementById("auth-panel").hidden = !portalEnabled;
@@ -446,6 +467,17 @@
         const date = document.createElement("p");
         date.textContent = `Created: ${item.created_at}`;
         card.append(title, reference, date);
+        if (currentView === "orders") {
+          const payment = document.createElement("p");
+          payment.textContent = `TON payment: ${item.payment_status || "not invoiced"}`;
+          card.append(payment);
+          if (item.payment_status === "pending") {
+            const paymentLink = document.createElement("a");
+            paymentLink.href = `./payment.html?invoice=${encodeURIComponent(item.reference)}`;
+            paymentLink.textContent = "View payment invoice";
+            card.append(paymentLink);
+          }
+        }
         if (currentView === "tickets") {
           const conversationButton = document.createElement("button");
           conversationButton.type = "button";
@@ -729,6 +761,30 @@
       } catch (error) {
         status.textContent = error.message;
         if (error.status === 401) signOut(false);
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    document.getElementById("assistant-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      if (!form.reportValidity()) return;
+      const button = document.getElementById("assistant-button");
+      const status = document.getElementById("assistant-status");
+      const answer = document.getElementById("assistant-answer");
+      button.disabled = true;
+      status.textContent = "";
+      answer.hidden = true;
+      try {
+        const result = await api("/api/assistant", {
+          method: "POST",
+          body: JSON.stringify({ message: document.getElementById("assistant-question").value })
+        });
+        answer.textContent = result.answer;
+        answer.hidden = false;
+      } catch (error) {
+        status.textContent = error.message;
       } finally {
         button.disabled = false;
       }

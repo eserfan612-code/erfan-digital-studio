@@ -51,24 +51,29 @@ The client area uses passwordless, one-time email codes. Customers can view thei
 
    ```bash
    npx wrangler d1 execute esd-client-db --remote --file=./schema.sql
-   # For a database created before ticket conversations were added, apply this once:
+   # For an existing database, apply each migration that has not already been run:
    npx wrangler d1 execute esd-client-db --remote --file=./migrations/0002_ticket_messages.sql
+   npx wrangler d1 execute esd-client-db --remote --file=./migrations/0003_ton_payments.sql
    npx wrangler secret put RESEND_API_KEY
    npx wrangler secret put FROM_EMAIL
    npx wrangler secret put OTP_HMAC_KEY
+   npx wrangler secret put OPENAI_API_KEY
+   npx wrangler secret put TONCENTER_API_KEY
    npx wrangler deploy
    ```
 
-   `FROM_EMAIL` must be a sender verified in Resend. Generate a unique `OTP_HMAC_KEY` (for example, with `openssl rand -hex 32`) and keep it out of the repository. Add the verified sender and Resend API key before expecting email delivery.
+   `FROM_EMAIL` must be a sender verified in Resend. Generate a unique `OTP_HMAC_KEY` (for example, with `openssl rand -hex 32`) and keep it out of the repository. `OPENAI_API_KEY` is used only by the public FAQ assistant. `TONCENTER_API_KEY` is used by the scheduled TON mainnet transaction scanner. Add the verified sender and Resend API key before expecting email delivery. Never commit secrets or paste them into chat.
 3. `ADMIN_EMAILS` in `worker/wrangler.toml` is the comma-separated administrator allowlist. Keep it limited to verified studio administrators. An email address on this list must also complete passwordless sign-in; the Worker checks the allowlist on every admin API request.
-4. Replace the empty string in `<script>window.ESD_API_BASE = "";</script>` in both `index.html` and `admin.html` with the deployed Worker URL, for example `https://esd-client-api.<your-subdomain>.workers.dev`. Keep the exact site origin in the `ALLOWED_ORIGINS` list in `worker/wrangler.toml`, then redeploy the Worker if that list changes.
-5. After publishing the updated site and deploying the API, test `/api/health`, create a customer account with an email you control, verify its one-time code, then submit a test request and support ticket. Test an administrator sign-in, status update, and customer/admin ticket replies before treating the portal as operational.
+4. Replace the empty `window.ESD_API_BASE` in `index.html`, `admin.html`, and `payment.html` with the deployed Worker URL, for example `https://esd-client-api.<your-subdomain>.workers.dev`. Keep the exact site origin in the `ALLOWED_ORIGINS` list in `worker/wrangler.toml`, then redeploy the Worker if that list changes.
+5. The admin panel can issue one exact-amount TON invoice per order. The customer must use the invoice reference in the transfer memo. The scheduled Worker scans TON mainnet transactions every five minutes and marks an invoice paid only when recipient, amount, and reference match; mismatched or unreferenced transfers need manual review.
+6. The public AI assistant answers general questions about the services and process only. It does not receive account/order data and should not be given personal, payment, login or confidential information. Questions are sent to OpenAI. Review and publish an appropriate privacy notice before enabling it.
+7. After publishing the updated site and deploying the API, test `/api/health`, create a customer account with an email you control, verify its one-time code, then submit a test request and support ticket. Test an administrator sign-in, status update, ticket replies, a real test email, invoice creation, and a confirmed TON transaction before treating the portal as operational.
 
 Email and project request data pass through Cloudflare and Resend. Review their data-handling terms and publish an appropriate privacy notice before accepting real customer information. Sign-in codes expire after 10 minutes, sessions expire after 14 days, and the API limits repeated code and submission requests. The studio must receive a test email successfully before treating delivery as operational.
 
-## TON payment link
+## TON invoices and payment confirmation
 
-`payment.html` creates a `ton://transfer` link for the wallet address supplied for the site. The customer enters the amount and invoice reference from the studio's invoice. The page does not collect payment, confirm transactions, or update order status; verify every transfer on the TON network and confirm the recipient address independently before accepting payments.
+The admin panel issues a single TON invoice for an order. The customer receives a link with the fixed amount and order reference. A five-minute Cloudflare Cron scans the configured TON wallet and marks both the invoice and order `paid` only after matching the recipient, exact nanotON amount and invoice memo. Transfers with a missing/wrong memo or amount are not auto-credited and require manual review. This only supports native TON mainnet transfers, not jettons or other networks. Confirm the wallet and a real test transfer before accepting customer payments.
 
 ## Studio admin and ticket conversations
 

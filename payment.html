@@ -107,7 +107,7 @@
   <main class="card">
     <div class="brand">ERFAN DIGITAL STUDIO</div>
     <h1>پرداخت با TON</h1>
-    <p class="muted">مبلغ را مطابق فاکتور رسمی وارد کن و جزئیات را پیش از تأیید در کیف پول بررسی کن.</p>
+    <p class="muted">برای پرداخت خودکار، از لینک فاکتور صادرشده توسط استودیو استفاده کن. مبلغ و شناسه باید دقیقاً با فاکتور مطابقت داشته باشند.</p>
 
     <label for="amount">مبلغ پرداخت (TON)</label>
     <input id="amount" type="text" inputmode="decimal" maxlength="24" placeholder="مثلاً 2.5" autocomplete="off" required>
@@ -121,36 +121,33 @@
     <div class="address" id="wallet" tabindex="0" dir="ltr">UQBhebvCcV2cQECOFUZ0pbOdpuR9ECez4SD7hsUa8-7fDP3B</div>
     <button id="copy" type="button" style="background:#343c49;color:#fff">کپی آدرس کیف پول</button>
 
-    <div class="notice">
-      این صفحه فقط لینک انتقال TON می‌سازد و پرداخت را خودکار تأیید نمی‌کند. پس از پرداخت، تراکنش باید روی شبکه TON بررسی شود. آدرس و شبکه را با فاکتور رسمی تطبیق بده و فقط مبلغ دقیق فاکتور را بپرداز. برای USDT یا ارزهای دیگر، شبکه و آدرس جداگانه لازم است.
+    <div class="notice" id="payment-notice">
+      پرداخت فقط با TON شبکهٔ اصلی انجام می‌شود. برای تطبیق خودکار، مبلغ دقیق و شناسهٔ فاکتور را حفظ کن؛ پرداخت‌های کمتر، بیشتر یا بدون شناسه به بررسی دستی نیاز دارند. پیش از تأیید، آدرس را در کیف پول بررسی کن.
     </div>
-    <p class="small">درگاه بانکی، اتصال API به Toobit و تأیید خودکار پرداخت فعال نیست.</p>
+    <p class="small">پرداخت بانکی، USDT و درگاه Toobit پشتیبانی نمی‌شوند. پرداخت‌های فاکتوری پس از ثبت تراکنش در شبکه، حداکثر طی چند دقیقه بررسی می‌شوند.</p>
     <p><a class="back" href="./process.html">مشاهده روند همکاری</a></p>
     <a class="back" href="./index.html">بازگشت به سایت</a>
   </main>
 
   <script>
-    const recipient = "UQBhebvCcV2cQECOFUZ0pbOdpuR9ECez4SD7hsUa8-7fDP3B";
+    window.ESD_API_BASE = "";
+  </script>
+  <script>
+    let recipient = "UQBhebvCcV2cQECOFUZ0pbOdpuR9ECez4SD7hsUa8-7fDP3B";
     const amount = document.getElementById("amount");
     const order = document.getElementById("order");
     const pay = document.getElementById("pay");
     const status = document.getElementById("status");
+    const makeButton = document.getElementById("make");
+    const wallet = document.getElementById("wallet");
+    const apiBase = window.ESD_API_BASE || "";
 
     function clearPaymentLink() {
       pay.hidden = true;
       pay.removeAttribute("href");
     }
 
-    amount.addEventListener("input", () => {
-      clearPaymentLink();
-      status.textContent = "";
-    });
-    order.addEventListener("input", () => {
-      clearPaymentLink();
-      status.textContent = "";
-    });
-
-    document.getElementById("make").addEventListener("click", () => {
+    function makePaymentLink() {
       const amountText = amount.value.trim();
       const reference = order.value.trim();
       if (!/^(?:0|[1-9]\d*)(?:\.\d{1,9})?$/.test(amountText)) {
@@ -163,7 +160,6 @@
         status.textContent = "شناسه سفارش را وارد کن.";
         return;
       }
-
       const [whole, fraction = ""] = amountText.split(".");
       const nanotons = BigInt(whole) * 1000000000n + BigInt((fraction + "000000000").slice(0, 9));
       if (nanotons <= 0n) {
@@ -171,12 +167,23 @@
         status.textContent = "مبلغ باید بیشتر از صفر باشد.";
         return;
       }
-
-      const uri = `ton://transfer/${recipient}?amount=${nanotons}&text=${encodeURIComponent(reference)}`;
-      pay.href = uri;
+      pay.href = `ton://transfer/${recipient}?amount=${nanotons}&text=${encodeURIComponent(reference)}`;
       pay.hidden = false;
-      status.textContent = "لینک آماده است. کیف پول را باز کن و آدرس، شبکه و مبلغ را دوباره بررسی کن؛ این صفحه پرداخت را تأیید نمی‌کند.";
+      status.textContent = invoiceReference
+        ? "لینک آماده است. آدرس، مبلغ و شناسه را در کیف پول تطبیق بده."
+        : "لینک دستی آماده است، اما فقط فاکتور صادرشده از سوی استودیو خودکار تأیید می‌شود؛ این انتقال را مدیر باید بررسی کند.";
+    }
+
+    amount.addEventListener("input", () => {
+      clearPaymentLink();
+      status.textContent = "";
     });
+    order.addEventListener("input", () => {
+      clearPaymentLink();
+      status.textContent = "";
+    });
+
+    makeButton.addEventListener("click", makePaymentLink);
 
     document.getElementById("copy").addEventListener("click", async () => {
       try {
@@ -186,6 +193,41 @@
         status.textContent = "کپی خودکار ممکن نیست؛ آدرس داخل کادر را انتخاب و کپی کن.";
       }
     });
+
+    const invoiceReference = new URLSearchParams(location.search).get("invoice");
+    if (invoiceReference) {
+      amount.disabled = true;
+      order.disabled = true;
+      makeButton.disabled = true;
+      if (!apiBase) {
+        status.textContent = "اتصال پرداخت هنوز فعال نشده است؛ برای دریافت فاکتور با استودیو تماس بگیر.";
+      } else {
+        fetch(`${apiBase.replace(/\/$/, "")}/api/payments/${encodeURIComponent(invoiceReference)}`)
+          .then(async (response) => {
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(data.error || "فاکتور بارگذاری نشد.");
+            return data;
+          })
+          .then((invoice) => {
+            amount.value = invoice.amount;
+            order.value = invoice.reference;
+            recipient = invoice.recipient;
+            wallet.textContent = recipient;
+            makeButton.disabled = false;
+            if (invoice.status === "paid") {
+              makeButton.disabled = true;
+              status.textContent = "این فاکتور قبلاً پرداخت و روی شبکه تأیید شده است.";
+              return;
+            }
+            makePaymentLink();
+            status.textContent += " پس از انتقال، تأیید شبکه معمولاً تا چند دقیقه زمان می‌برد.";
+          })
+          .catch((error) => {
+            status.textContent = error.message;
+            makeButton.disabled = true;
+          });
+      }
+    }
   </script>
 </body>
 </html>

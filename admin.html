@@ -140,6 +140,29 @@
         $("auth-controls").classList.add("hidden");
       }
 
+      async function createInvoice(reference, amount, button) {
+        if (!/^(?:0|[1-9]\d{0,9})(?:\.\d{1,9})?$/.test(amount.value.trim())) {
+          setStatus("app-status", "Enter a positive TON amount with up to nine decimal places.");
+          amount.focus();
+          return;
+        }
+        button.disabled = true;
+        try {
+          const result = await api(`/api/admin/orders/${encodeURIComponent(reference)}/payment-invoice`, {
+            method: "POST",
+            body: JSON.stringify({ amount: amount.value.trim() })
+          });
+          setStatus("app-status", result.notificationSent === false
+            ? `Invoice created for ${reference}, but the customer email failed. Share the payment page manually.`
+            : `Invoice for ${reference} created and emailed to the customer.`);
+          await loadTab();
+        } catch (error) {
+          setStatus("app-status", error.message);
+        } finally {
+          button.disabled = false;
+        }
+      }
+
       async function api(path, options = {}) {
         const base = apiBase();
         if (!base) throw new Error("The API is not connected.");
@@ -162,6 +185,12 @@
 
       function setStatus(id, message) {
         $(id).textContent = message || "";
+      }
+
+      function formatTon(nanotons) {
+        const value = BigInt(nanotons);
+        const fraction = (value % 1000000000n).toString().padStart(9, "0").replace(/0+$/, "");
+        return fraction ? `${value / 1000000000n}.${fraction}` : (value / 1000000000n).toString();
       }
 
       function setAuthMode(mode) {
@@ -365,7 +394,28 @@
               element("p", "", item.details),
               element("p", "", `Timeline: ${item.timeline || "—"} · Budget: ${item.budget || "—"}`)
             );
-            const select = selectStatus(item.status, ["received", "reviewing", "quoted", "in_progress", "awaiting_payment", "completed", "cancelled"]);
+            if (item.payment_status === "paid") {
+              card.append(element("p", "", `TON payment: confirmed · ${formatTon(item.amount_nanoton)} TON · ${item.transaction_hash || ""}`));
+            } else if (item.payment_status === "pending") {
+              card.append(element("p", "", `TON invoice: ${formatTon(item.amount_nanoton)} TON · awaiting exact transfer`));
+              const paymentLink = element("a", "", "Open payment page");
+              paymentLink.href = `./payment.html?invoice=${encodeURIComponent(item.reference)}`;
+              paymentLink.target = "_blank";
+              paymentLink.rel = "noopener noreferrer";
+              card.append(paymentLink);
+            } else {
+              const amount = element("input");
+              amount.type = "text";
+              amount.inputMode = "decimal";
+              amount.maxLength = 24;
+              amount.placeholder = "Invoice amount in TON";
+              amount.setAttribute("aria-label", `Invoice amount in TON for ${item.reference}`);
+              const invoiceButton = element("button", "primary", "Create TON invoice");
+              invoiceButton.type = "button";
+              invoiceButton.addEventListener("click", () => createInvoice(item.reference, amount, invoiceButton));
+              row.append(amount, invoiceButton);
+            }
+            const select = selectStatus(item.status, ["received", "reviewing", "quoted", "in_progress", "awaiting_payment", "paid", "completed", "cancelled"]);
             const save = element("button", "primary", "Save status");
             save.type = "button";
             save.addEventListener("click", () => updateStatus(
