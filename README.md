@@ -2,6 +2,8 @@
 
 A dependency-free static website for Erfan Digital Studio.
 
+Live website: [https://eserfan612-code.github.io/erfan-digital-studio/](https://eserfan612-code.github.io/erfan-digital-studio/)
+
 ## Local development
 
 Requirements: Node.js 18 or newer.

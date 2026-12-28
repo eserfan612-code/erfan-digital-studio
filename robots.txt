@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /worker/
+
+Sitemap: https://eserfan612-code.github.io/erfan-digital-studio/sitemap.xml
