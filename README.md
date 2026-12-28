@@ -23,7 +23,6 @@ HOST=127.0.0.1 PORT=8080 npm start
 ## Project structure
 
 - `index.html` — canonical site entry point
+- `favicon.svg` — site favicon
 - `server.js` — dependency-free local HTTP server
 - `package.json` — local development commands
-
-The additional numbered HTML files are retained as separate website variants.

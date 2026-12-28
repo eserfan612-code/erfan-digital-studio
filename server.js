@@ -20,6 +20,11 @@ const mimeTypes = {
 
 const server = http.createServer((request, response) => {
   const pathname = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
+  if (pathname === "/favicon.ico") {
+    response.writeHead(302, { Location: "/favicon.svg" });
+    response.end();
+    return;
+  }
   const relativePath = pathname === "/" ? "index.html" : pathname.slice(1);
   const filePath = path.resolve(root, relativePath);
 
