@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#101010">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <title>ESD Admin | Erfan Digital Studio</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101010;
+      --panel: #191919;
+      --line: #363636;
+      --text: #f5f3ef;
+      --muted: #c6c3bf;
+      --accent: #ff7026;
+      font: 15px/1.6 Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    button, input, textarea, select { font: inherit; }
+    button { padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px; background: #242424; color: var(--text); cursor: pointer; }
+    button.primary { border-color: var(--accent); background: var(--accent); color: #171717; font-weight: 700; }
+    button:disabled { opacity: .55; cursor: wait; }
+    a { color: var(--accent); }
+    a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+    .wrap { width: min(1120px, calc(100% - 28px)); margin: auto; }
+    header { padding: 18px 0; border-bottom: 1px solid var(--line); }
+    .brand { color: var(--accent); font-weight: 900; letter-spacing: .08em; }
+    h1 { margin: 28px 0 8px; font-size: clamp(1.8rem, 5vw, 3rem); }
+    h2 { font-size: 1.2rem; }
+    .muted, .status { color: var(--muted); }
+    .panel, .stat, .record { padding: 16px; border: 1px solid var(--line); border-radius: 13px; background: var(--panel); }
+    .panel { margin: 18px 0; }
+    .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+    .stat strong { display: block; color: var(--accent); font-size: 1.8rem; }
+    .tabs, .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .tabs { margin: 18px 0; }
+    .row select { max-width: 220px; }
+    .list { display: grid; gap: 10px; }
+    .record h3 { margin: 0 0 6px; }
+    .record p { margin: 5px 0; color: var(--muted); overflow-wrap: anywhere; }
+    .field { display: grid; gap: 6px; margin: 10px 0; }
+    input, textarea, select { width: 100%; padding: 10px; border: 1px solid #555; border-radius: 8px; background: var(--bg); color: var(--text); }
+    textarea { min-height: 100px; }
+    .hidden { display: none !important; }
+    .thread { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+    .message { margin: 8px 0; padding: 10px; border-radius: 8px; background: #222; overflow-wrap: anywhere; white-space: pre-wrap; }
+    .message.admin { border-left: 3px solid var(--accent); }
+    .message small { display: block; color: var(--muted); }
+    .danger { color: #ffb08a; }
+    .topline { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    @media (max-width: 760px) {
+      .grid { grid-template-columns: repeat(2, 1fr); }
+      .stat:last-child { grid-column: span 2; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap topline">
+      <div class="brand">ERFAN DIGITAL STUDIO / ADMIN</div>
+      <a href="./index.html">← Public website</a>
+    </div>
+  </header>
+  <main class="wrap">
+    <h1>Studio operations</h1>
+    <p class="muted">Private workspace for customer requests and support. Access requires a verified email on the administrator allowlist.</p>
+
+    <section id="connect-notice" class="panel hidden">
+      <strong>API not connected.</strong>
+      <p>Set <code>window.ESD_API_BASE</code> to the deployed Cloudflare Worker URL in this file and the homepage, then redeploy the static site.</p>
+    </section>
+
+    <section id="auth" class="panel">
+      <h2>Administrator sign-in</h2>
+      <div id="auth-controls">
+        <form id="request-form">
+          <div class="field">
+            <label for="admin-name">Name (required for account creation)</label>
+            <input id="admin-name" autocomplete="name" maxlength="100">
+          </div>
+          <div class="field">
+            <label for="email">Administrator email</label>
+            <input id="email" type="email" autocomplete="email" required maxlength="200">
+          </div>
+          <div class="row">
+            <button class="primary" id="request-button" type="submit">Send sign-in code</button>
+            <button id="register-button" type="button">Create account</button>
+          </div>
+        </form>
+        <form id="verify-form" class="hidden">
+          <div class="field">
+            <label for="code">Six-digit code</label>
+            <input id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" required>
+          </div>
+          <div class="row">
+            <button class="primary" id="verify-button" type="submit">Verify and open admin</button>
+            <button id="back-button" type="button">Back</button>
+          </div>
+        </form>
+      </div>
+      <p id="auth-status" class="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="app" class="hidden">
+      <div class="topline">
+        <div>
+          <h2>Overview</h2>
+          <p id="admin-identity" class="muted"></p>
+        </div>
+        <button id="logout" type="button">Sign out</button>
+      </div>
+      <div id="stats" class="grid"></div>
+      <div class="tabs">
+        <button type="button" data-tab="orders" class="primary">Project requests</button>
+        <button type="button" data-tab="tickets">Support tickets</button>
+        <button id="refresh" type="button">Refresh</button>
+      </div>
+      <p id="app-status" class="status" role="status" aria-live="polite"></p>
+      <div id="records" class="list"></div>
+    </section>
+  </main>
+
+  <script>
+    window.ESD_API_BASE = "";
+    (() => {
+      const apiBase = () => window.ESD_API_BASE || "";
+      const $ = (id) => document.getElementById(id);
+      let token = sessionStorage.getItem("esd_admin_session") || "";
+      let email = "";
+      let tab = "orders";
+      let items = [];
+      let authMode = "login";
+
+      if (!apiBase()) {
+        $("connect-notice").classList.remove("hidden");
+        $("auth-controls").classList.add("hidden");
+      }
+
+      async function api(path, options = {}) {
+        const base = apiBase();
+        if (!base) throw new Error("The API is not connected.");
+        const response = await fetch(`${base.replace(/\/$/, "")}${path}`, {
+          ...options,
+          headers: {
+            "Content-Type": "application/json",
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            ...(options.headers || {})
+          }
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          const error = new Error(data.error || "Request failed.");
+          error.status = response.status;
+          throw error;
+        }
+        return data;
+      }
+
+      function setStatus(id, message) {
+        $(id).textContent = message || "";
+      }
+
+      function setAuthMode(mode) {
+        authMode = mode;
+        const registering = mode === "register";
+        $("admin-name").required = registering;
+        $("request-button").textContent = registering ? "Send registration code" : "Send sign-in code";
+        $("register-button").textContent = registering ? "Use existing account" : "Create account";
+        setStatus("auth-status", "");
+      }
+
+      async function requestCode(event) {
+        event.preventDefault();
+        const form = event.currentTarget;
+        if (!form.reportValidity()) return;
+        email = $("email").value.trim().toLowerCase();
+        const button = $("request-button");
+        button.disabled = true;
+        setStatus("auth-status", "");
+        try {
+          await api("/api/auth/request-code", {
+            method: "POST",
+            body: JSON.stringify({ email, name: $("admin-name").value.trim(), mode: authMode })
+          });
+          $("request-form").classList.add("hidden");
+          $("verify-form").classList.remove("hidden");
+          setStatus("auth-status", `Code sent to ${email}. Check your inbox.`);
+          $("code").focus();
+        } catch (error) {
+          setStatus("auth-status", error.message);
+        } finally {
+          button.disabled = false;
+        }
+      }
+
+      function stat(label, value) {
+        const container = document.createElement("div");
+        container.className = "stat";
+        const number = document.createElement("strong");
+        number.textContent = String(value);
+        const caption = document.createElement("span");
+        caption.textContent = label;
+        container.append(number, caption);
+        return container;
+      }
+
+      function signOut(message = "") {
+        const oldToken = token;
+        token = "";
+        sessionStorage.removeItem("esd_admin_session");
+        $("app").classList.add("hidden");
+        $("auth").classList.remove("hidden");
+        $("request-form").classList.remove("hidden");
+        $("verify-form").classList.add("hidden");
+        $("request-form").reset();
+        $("verify-form").reset();
+        setAuthMode("login");
+        setStatus("auth-status", message);
+        if (oldToken && apiBase()) {
+          fetch(`${apiBase().replace(/\/$/, "")}/api/auth/logout`, {
+            method: "POST",
+            headers: { Authorization: `Bearer ${oldToken}` }
+          }).catch(() => {
+            setStatus("auth-status", "Signed out locally. Server-side session revocation could not be confirmed.");
+          });
+        }
+      }
+
+      async function loadAdmin() {
+        try {
+          const [me, summary] = await Promise.all([api("/api/me"), api("/api/admin/summary")]);
+          $("auth").classList.add("hidden");
+          $("app").classList.remove("hidden");
+          $("admin-identity").textContent = `${me.user.name} · ${me.user.email}`;
+          $("stats").replaceChildren(
+            stat("Customers", summary.users),
+            stat("All orders", summary.orders),
+            stat("Active orders", summary.activeOrders),
+            stat("All tickets", summary.tickets),
+            stat("Active tickets", summary.activeTickets)
+          );
+          await loadTab();
+        } catch (error) {
+          if (error.status === 401 || error.status === 403) {
+            signOut(error.status === 403
+              ? "This account is not on the administrator allowlist."
+              : "Your session expired. Please sign in again.");
+          } else {
+            setStatus("auth-status", error.message);
+          }
+        }
+      }
+
+      function element(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined) node.textContent = text;
+        return node;
+      }
+
+      function selectStatus(current, values) {
+        const select = element("select");
+        for (const value of values) {
+          const option = element("option", "", value.replaceAll("_", " "));
+          option.value = value;
+          option.selected = value === current;
+          select.append(option);
+        }
+        return select;
+      }
+
+      async function updateStatus(path, status, button) {
+        button.disabled = true;
+        try {
+          const result = await api(path, { method: "PATCH", body: JSON.stringify({ status }) });
+          if (await loadTab()) {
+            setStatus("app-status", result.notificationSent === false
+              ? "Status updated, but the customer email notification failed."
+              : "Status updated.");
+          }
+        } catch (error) {
+          setStatus("app-status", error.message);
+        } finally {
+          button.disabled = false;
+        }
+      }
+
+      async function openThread(item, card, refresh = false) {
+        const existing = card.querySelector(".thread");
+        if (existing && !refresh) {
+          existing.remove();
+          return;
+        }
+        const thread = existing || element("div", "thread");
+        if (!existing) card.append(thread);
+        thread.replaceChildren();
+        try {
+          const result = await api(`/api/admin/tickets/${encodeURIComponent(item.code)}/messages`);
+          for (const message of result.items || []) {
+            const box = element("div", `message ${message.sender_type}`, message.message);
+            box.append(element("small", "", `${message.sender_name} · ${message.created_at}`));
+            thread.append(box);
+          }
+        } catch (error) {
+          thread.append(element("p", "danger", error.message));
+          if (error.status === 401 || error.status === 403) {
+            signOut(error.status === 403
+              ? "This account is not on the administrator allowlist."
+              : "Your session expired. Please sign in again.");
+          }
+          return;
+        }
+        const form = document.createElement("form");
+        const area = element("textarea");
+        area.required = true;
+        area.maxLength = 3000;
+        area.placeholder = "Reply to customer…";
+        const send = element("button", "primary", "Send reply");
+        send.type = "submit";
+        const status = element("p", "status");
+        form.append(area, send, status);
+        form.addEventListener("submit", async (event) => {
+          event.preventDefault();
+          if (!form.reportValidity()) return;
+          send.disabled = true;
+          try {
+            const result = await api(`/api/admin/tickets/${encodeURIComponent(item.code)}/replies`, {
+              method: "POST",
+              body: JSON.stringify({ message: area.value })
+            });
+            const feedback = result.notificationSent === false
+              ? "Reply saved, but the customer email notification failed."
+              : "Reply sent.";
+            area.value = "";
+            await openThread(item, card, true);
+            const refreshedStatus = card.querySelector(".thread form .status");
+            if (refreshedStatus) refreshedStatus.textContent = feedback;
+          } catch (error) {
+            status.textContent = error.message;
+          } finally {
+            send.disabled = false;
+          }
+        });
+        thread.append(form);
+      }
+
+      function render() {
+        const root = $("records");
+        root.replaceChildren();
+        if (!items.length) {
+          root.append(element("p", "muted", "Nothing to show yet."));
+          return;
+        }
+        for (const item of items) {
+          const card = element("article", "record");
+          const row = element("div", "row");
+          if (tab === "orders") {
+            card.append(
+              element("h3", "", `${item.service} · ${item.reference}`),
+              element("p", "", `${item.customer_name} · ${item.customer_email}`),
+              element("p", "", item.details),
+              element("p", "", `Timeline: ${item.timeline || "—"} · Budget: ${item.budget || "—"}`)
+            );
+            const select = selectStatus(item.status, ["received", "reviewing", "quoted", "in_progress", "awaiting_payment", "completed", "cancelled"]);
+            const save = element("button", "primary", "Save status");
+            save.type = "button";
+            save.addEventListener("click", () => updateStatus(
+              `/api/admin/orders/${encodeURIComponent(item.reference)}`, select.value, save
+            ));
+            row.append(select, save);
+          } else {
+            card.append(
+              element("h3", "", `${item.subject} · ${item.code}`),
+              element("p", "", `${item.customer_name} · ${item.customer_email}`),
+              element("p", "", item.message)
+            );
+            const select = selectStatus(item.status, ["open", "in_progress", "waiting_customer", "resolved", "closed"]);
+            const save = element("button", "primary", "Save status");
+            save.type = "button";
+            save.addEventListener("click", () => updateStatus(
+              `/api/admin/tickets/${encodeURIComponent(item.code)}`, select.value, save
+            ));
+            const thread = element("button", "", "Open conversation");
+            thread.type = "button";
+            thread.addEventListener("click", () => openThread(item, card));
+            row.append(select, save, thread);
+          }
+          card.append(row);
+          root.append(card);
+        }
+      }
+
+      async function loadTab() {
+        setStatus("app-status", "Loading…");
+        try {
+          const result = await api(`/api/admin/${tab}`);
+          items = result.items || [];
+          render();
+          setStatus("app-status", `${items.length} ${tab} loaded.`);
+          return true;
+        } catch (error) {
+          setStatus("app-status", error.message);
+          if (error.status === 401 || error.status === 403) {
+            signOut(error.status === 403
+              ? "This account is not on the administrator allowlist."
+              : "Your session expired. Please sign in again.");
+          }
+          return false;
+        }
+      }
+
+      $("request-form").addEventListener("submit", requestCode);
+      $("register-button").addEventListener("click", () => setAuthMode(authMode === "login" ? "register" : "login"));
+      $("request-button").addEventListener("click", () => {
+        if (authMode === "login") $("admin-name").required = false;
+      });
+      $("verify-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (!event.currentTarget.reportValidity()) return;
+        const button = $("verify-button");
+        button.disabled = true;
+        try {
+          const result = await api("/api/auth/verify-code", {
+            method: "POST",
+            body: JSON.stringify({ email, code: $("code").value.trim() })
+          });
+          token = result.token;
+          sessionStorage.setItem("esd_admin_session", token);
+          await loadAdmin();
+        } catch (error) {
+          setStatus("auth-status", error.message);
+        } finally {
+          button.disabled = false;
+        }
+      });
+      $("back-button").addEventListener("click", () => {
+        $("verify-form").classList.add("hidden");
+        $("request-form").classList.remove("hidden");
+        setStatus("auth-status", "");
+      });
+      document.querySelectorAll("[data-tab]").forEach((button) => {
+        button.addEventListener("click", () => {
+          tab = button.dataset.tab;
+          document.querySelectorAll("[data-tab]").forEach((item) => item.classList.toggle("primary", item === button));
+          loadTab();
+        });
+      });
+      $("refresh").addEventListener("click", loadAdmin);
+      $("logout").addEventListener("click", () => signOut());
+      if (token && apiBase()) loadAdmin();
+    })();
+  </script>
+</body>
+</html>

@@ -26,7 +26,7 @@ function corsHeaders(request, env) {
     .map((item) => item.trim())
     .filter(Boolean);
   const headers = {
-    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, POST, PATCH, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type, Authorization",
     "Access-Control-Max-Age": "86400",
     "Vary": "Origin"
@@ -300,9 +300,14 @@ async function createTicket(request, env, user) {
 
   const id = randomHex(16);
   const code = reference("SUP");
-  await env.DB.prepare(
-    "INSERT INTO tickets (id, code, user_id, subject, message) VALUES (?, ?, ?, ?, ?)"
-  ).bind(id, code, user.id, subject, message).run();
+  await env.DB.batch([
+    env.DB.prepare(
+      "INSERT INTO tickets (id, code, user_id, subject, message) VALUES (?, ?, ?, ?, ?)"
+    ).bind(id, code, user.id, subject, message),
+    env.DB.prepare(
+      "INSERT INTO ticket_messages (id, ticket_id, sender_type, sender_name, message) VALUES (?, ?, 'customer', ?, ?)"
+    ).bind(randomHex(16), id, user.name, message)
+  ]);
 
   let notificationSent = true;
   try {
@@ -318,12 +323,175 @@ async function createTicket(request, env, user) {
   return json({ ok: true, code, status: "open", notificationSent }, 201);
 }
 
+const ORDER_STATUSES = new Set(["received", "reviewing", "quoted", "in_progress", "awaiting_payment", "completed", "cancelled"]);
+const TICKET_STATUSES = new Set(["open", "in_progress", "waiting_customer", "resolved", "closed"]);
+
+async function requireAdmin(request, env) {
+  const user = await requireUser(request, env);
+  const admins = (env.ADMIN_EMAILS || "").split(",").map((value) => value.trim().toLowerCase()).filter(Boolean);
+  if (!admins.includes(user.email.toLowerCase())) throw httpError("Administrator access required.", 403);
+  return user;
+}
+
+async function adminSummary(env) {
+  const [users, orders, activeOrders, tickets, activeTickets] = await Promise.all([
+    env.DB.prepare("SELECT COUNT(*) AS count FROM users").first(),
+    env.DB.prepare("SELECT COUNT(*) AS count FROM orders").first(),
+    env.DB.prepare("SELECT COUNT(*) AS count FROM orders WHERE status NOT IN ('completed','cancelled')").first(),
+    env.DB.prepare("SELECT COUNT(*) AS count FROM tickets").first(),
+    env.DB.prepare("SELECT COUNT(*) AS count FROM tickets WHERE status NOT IN ('resolved','closed')").first()
+  ]);
+  return json({
+    users: users.count,
+    orders: orders.count,
+    activeOrders: activeOrders.count,
+    tickets: tickets.count,
+    activeTickets: activeTickets.count
+  });
+}
+
+async function adminOrders(env) {
+  const result = await env.DB.prepare(
+    `SELECT orders.reference, orders.service, orders.details, orders.timeline, orders.budget, orders.status, orders.created_at,
+            users.name AS customer_name, users.email AS customer_email
+     FROM orders JOIN users ON users.id = orders.user_id
+     ORDER BY orders.created_at DESC LIMIT 100`
+  ).all();
+  return json({ items: result.results || [] });
+}
+
+async function adminTickets(env) {
+  const result = await env.DB.prepare(
+    `SELECT tickets.code, tickets.subject, tickets.message, tickets.status, tickets.created_at, tickets.updated_at,
+            users.name AS customer_name, users.email AS customer_email
+     FROM tickets JOIN users ON users.id = tickets.user_id
+     ORDER BY tickets.updated_at DESC LIMIT 100`
+  ).all();
+  return json({ items: result.results || [] });
+}
+
+async function updateOrderStatus(request, env, referenceCode) {
+  const body = await readBody(request);
+  const status = clean(body.status, 40);
+  if (!ORDER_STATUSES.has(status)) throw httpError("Invalid order status.", 400);
+  const order = await env.DB.prepare(
+    `SELECT orders.reference, orders.service, orders.user_id, users.email, users.name
+     FROM orders JOIN users ON users.id = orders.user_id WHERE orders.reference = ?`
+  ).bind(referenceCode).first();
+  if (!order) throw httpError("Order not found.", 404);
+  await env.DB.prepare("UPDATE orders SET status = ? WHERE reference = ?").bind(status, referenceCode).run();
+  let notificationSent = true;
+  try {
+    await sendEmail(env, {
+      to: order.email,
+      subject: `ESD order ${referenceCode} update`,
+      text: `Hello ${order.name},\n\nYour ${order.service} request (${referenceCode}) is now: ${status}.\n\nErfan Digital Studio`
+    });
+  } catch {
+    notificationSent = false;
+  }
+  return json({ ok: true, reference: referenceCode, status, notificationSent });
+}
+
+async function updateTicketStatus(request, env, code) {
+  const body = await readBody(request);
+  const status = clean(body.status, 40);
+  if (!TICKET_STATUSES.has(status)) throw httpError("Invalid ticket status.", 400);
+  const ticket = await env.DB.prepare(
+    `SELECT tickets.code, users.email, users.name
+     FROM tickets JOIN users ON users.id = tickets.user_id WHERE tickets.code = ?`
+  ).bind(code).first();
+  if (!ticket) throw httpError("Ticket not found.", 404);
+  await env.DB.prepare("UPDATE tickets SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE code = ?").bind(status, code).run();
+  let notificationSent = true;
+  try {
+    await sendEmail(env, {
+      to: ticket.email,
+      subject: `ESD support ticket ${code} update`,
+      text: `Hello ${ticket.name},\n\nYour support ticket ${code} is now: ${status}.\n\nErfan Digital Studio`
+    });
+  } catch {
+    notificationSent = false;
+  }
+  return json({ ok: true, code, status, notificationSent });
+}
+
+async function ticketMessages(env, code, user, admin = false) {
+  const ticket = await env.DB.prepare(
+    "SELECT id, user_id FROM tickets WHERE code = ?"
+  ).bind(code).first();
+  if (!ticket) throw httpError("Ticket not found.", 404);
+  if (!admin && ticket.user_id !== user.id) throw httpError("Ticket not found.", 404);
+  const result = await env.DB.prepare(
+    "SELECT sender_type, sender_name, message, created_at FROM ticket_messages WHERE ticket_id = ? ORDER BY created_at ASC, rowid ASC LIMIT 200"
+  ).bind(ticket.id).all();
+  return json({ code, items: result.results || [] });
+}
+
+async function addTicketMessage(request, env, code, user, admin = false) {
+  const body = await readBody(request);
+  const message = clean(body.message, 3000);
+  if (message.length < 2) throw httpError("Message must contain at least two characters.", 400);
+  await enforceLimit(env, `messages:${user.id}`, 30, Date.now(), 60 * 60 * 1000);
+  const ticket = await env.DB.prepare(
+    `SELECT tickets.id, tickets.code, tickets.status, tickets.user_id, users.email, users.name AS customer_name
+     FROM tickets JOIN users ON users.id = tickets.user_id WHERE tickets.code = ?`
+  ).bind(code).first();
+  if (!ticket || (!admin && ticket.user_id !== user.id)) throw httpError("Ticket not found.", 404);
+
+  const senderType = admin ? "admin" : "customer";
+  const senderName = admin ? "ESD Support" : user.name;
+  const nextStatus = admin
+    ? (ticket.status === "resolved" || ticket.status === "closed" ? ticket.status : "waiting_customer")
+    : "open";
+  await env.DB.batch([
+    env.DB.prepare(
+      "INSERT INTO ticket_messages (id, ticket_id, sender_type, sender_name, message) VALUES (?, ?, ?, ?, ?)"
+    ).bind(randomHex(16), ticket.id, senderType, senderName, message),
+    env.DB.prepare("UPDATE tickets SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
+      .bind(nextStatus, ticket.id)
+  ]);
+
+  let notificationSent = true;
+  try {
+    if (admin) {
+      await sendEmail(env, {
+        to: ticket.email,
+        subject: `New reply to ESD ticket ${code}`,
+        text: `Hello ${ticket.customer_name},\n\nESD Support replied to your ticket:\n\n${message}\n\nSign in to your client area to continue the conversation.`
+      });
+    } else {
+      await notifyStudio(env, `Customer reply to support ticket ${code}`, `Customer: ${user.name} <${user.email}>\n\n${message}`);
+    }
+  } catch {
+    notificationSent = false;
+  }
+  return json({ ok: true, code, status: nextStatus, notificationSent }, 201);
+}
+
 async function route(request, env) {
   const url = new URL(request.url);
   const path = url.pathname;
   const method = request.method;
   if (method === "OPTIONS") return new Response(null, { status: 204 });
   if (path === "/api/health" && method === "GET") return json({ ok: true, service: "ESD API" }, 200);
+  if (path === "/api/admin/summary" && method === "GET") { await requireAdmin(request, env); return adminSummary(env); }
+  if (path === "/api/admin/orders" && method === "GET") { await requireAdmin(request, env); return adminOrders(env); }
+  if (path === "/api/admin/tickets" && method === "GET") { await requireAdmin(request, env); return adminTickets(env); }
+  const adminOrderMatch = path.match(/^\/api\/admin\/orders\/([A-Za-z0-9-]+)$/);
+  if (adminOrderMatch && method === "PATCH") { await requireAdmin(request, env); return updateOrderStatus(request, env, adminOrderMatch[1]); }
+  const adminTicketMessagesMatch = path.match(/^\/api\/admin\/tickets\/([A-Za-z0-9-]+)\/messages$/);
+  if (adminTicketMessagesMatch && method === "GET") {
+    const admin = await requireAdmin(request, env);
+    return ticketMessages(env, adminTicketMessagesMatch[1], admin, true);
+  }
+  const adminTicketReplyMatch = path.match(/^\/api\/admin\/tickets\/([A-Za-z0-9-]+)\/replies$/);
+  if (adminTicketReplyMatch && method === "POST") {
+    const admin = await requireAdmin(request, env);
+    return addTicketMessage(request, env, adminTicketReplyMatch[1], admin, true);
+  }
+  const adminTicketMatch = path.match(/^\/api\/admin\/tickets\/([A-Za-z0-9-]+)$/);
+  if (adminTicketMatch && method === "PATCH") { await requireAdmin(request, env); return updateTicketStatus(request, env, adminTicketMatch[1]); }
   if (path === "/api/auth/request-code" && method === "POST") return requestCode(request, env);
   if (path === "/api/auth/verify-code" && method === "POST") return verifyCode(request, env);
 
@@ -360,6 +528,15 @@ async function route(request, env) {
        FROM tickets WHERE user_id = ? ORDER BY created_at DESC LIMIT 50`
     ).bind(user.id).all();
     return json({ items: result.results || [] }, 200);
+  }
+  const customerTicketMessagesMatch = path.match(/^\/api\/tickets\/([A-Za-z0-9-]+)\/messages$/);
+  if (customerTicketMessagesMatch && method === "GET") {
+    const user = await requireUser(request, env);
+    return ticketMessages(env, customerTicketMessagesMatch[1], user);
+  }
+  if (customerTicketMessagesMatch && method === "POST") {
+    const user = await requireUser(request, env);
+    return addTicketMessage(request, env, customerTicketMessagesMatch[1], user);
   }
 
   throw httpError("Not found.", 404);

@@ -5,6 +5,7 @@ compatibility_date = "2026-12-28"
 [vars]
 ALLOWED_ORIGINS = "https://eserfan612-code.github.io,http://127.0.0.1:3000,http://localhost:3000"
 STUDIO_EMAIL = "eserfan612@gmail.com"
+ADMIN_EMAILS = "eserfan612@gmail.com"
 
 [[d1_databases]]
 binding = "DB"

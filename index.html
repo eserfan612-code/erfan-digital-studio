@@ -90,6 +90,9 @@
     #client-panel:not([hidden]) { padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
     .record { margin: 10px 0; padding: 14px; border: 1px solid var(--line); border-radius: 9px; overflow-wrap: anywhere; }
     .record h3 { margin: 0 0 6px; }
+    .ticket-conversation { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+    .conversation-message { margin: 8px 0; padding: 10px; border-radius: 8px; background: #222; white-space: pre-wrap; }
+    .conversation-message.admin { border-left: 3px solid var(--accent); }
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     .field { display: flex; flex-direction: column; gap: 6px; }
     .field.full { grid-column: 1 / -1; }
@@ -424,8 +427,101 @@
         const date = document.createElement("p");
         date.textContent = `Created: ${item.created_at}`;
         card.append(title, reference, date);
+        if (currentView === "tickets") {
+          const conversationButton = document.createElement("button");
+          conversationButton.type = "button";
+          conversationButton.className = "button secondary";
+          conversationButton.textContent = "View conversation";
+          conversationButton.addEventListener("click", () => openTicketConversation(item.code, card));
+          card.append(conversationButton);
+        }
         list.append(card);
       }
+    }
+
+    async function openTicketConversation(code, card) {
+      const existing = card.querySelector(".ticket-conversation");
+      if (existing) {
+        existing.remove();
+        return;
+      }
+
+      const panel = document.createElement("div");
+      panel.className = "ticket-conversation";
+      panel.setAttribute("aria-live", "polite");
+      const messages = document.createElement("div");
+      panel.append(messages);
+      card.append(panel);
+
+      async function refreshMessages() {
+        messages.replaceChildren();
+        const loading = document.createElement("p");
+        loading.className = "status";
+        loading.textContent = "Loading conversation…";
+        messages.append(loading);
+        try {
+          const result = await api(`/api/tickets/${encodeURIComponent(code)}/messages`);
+          messages.replaceChildren();
+          if (!result.items?.length) {
+            const empty = document.createElement("p");
+            empty.textContent = "No messages yet.";
+            messages.append(empty);
+          }
+          for (const message of result.items || []) {
+            const entry = document.createElement("div");
+            entry.className = `conversation-message ${message.sender_type}`;
+            entry.textContent = `${message.sender_name} · ${message.created_at}: ${message.message}`;
+            messages.append(entry);
+          }
+        } catch (error) {
+          if (error.status === 401) {
+            signOut(false);
+            document.getElementById("code-request-status").textContent = "Your session expired. Please sign in again.";
+            return;
+          }
+          const notice = document.createElement("p");
+          notice.className = "status";
+          notice.textContent = error.message;
+          messages.replaceChildren(notice);
+        }
+      }
+
+      await refreshMessages();
+      const form = document.createElement("form");
+      const input = document.createElement("textarea");
+      input.required = true;
+      input.minLength = 2;
+      input.maxLength = 3000;
+      input.placeholder = "Write a reply…";
+      const send = document.createElement("button");
+      send.type = "submit";
+      send.className = "button";
+      send.textContent = "Send reply";
+      const status = document.createElement("p");
+      status.className = "status";
+      form.append(input, send, status);
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (!form.reportValidity()) return;
+        send.disabled = true;
+        status.textContent = "";
+        try {
+          const result = await api(`/api/tickets/${encodeURIComponent(code)}/messages`, {
+            method: "POST",
+            body: JSON.stringify({ message: input.value.trim() })
+          });
+          input.value = "";
+          await refreshMessages();
+          status.textContent = result.notificationSent === false
+            ? "Reply saved, but the studio notification could not be sent."
+            : "Reply sent.";
+        } catch (error) {
+          status.textContent = error.message;
+        } finally {
+          send.disabled = false;
+        }
+      });
+      panel.append(form);
     }
 
     async function loadRecords() {
