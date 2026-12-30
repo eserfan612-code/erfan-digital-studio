@@ -18,33 +18,68 @@ const mimeTypes = {
   ".webp": "image/webp",
 };
 
+const publicFiles = new Set([
+  "index.html",
+  "portfolio.html",
+  "process.html",
+  "payment.html",
+  "admin.html",
+  "site-config.js",
+  "favicon.svg",
+  "robots.txt",
+  "sitemap.xml",
+]);
+
 const server = http.createServer((request, response) => {
-  const pathname = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    response.writeHead(405, { Allow: "GET, HEAD" });
+    response.end("Method not allowed");
+    return;
+  }
+
+  let pathname;
+  try {
+    pathname = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
+  } catch {
+    response.writeHead(400);
+    response.end("Bad request");
+    return;
+  }
+
   if (pathname === "/favicon.ico") {
     response.writeHead(302, { Location: "/favicon.svg" });
     response.end();
     return;
   }
   const relativePath = pathname === "/" ? "index.html" : pathname.slice(1);
-  const filePath = path.resolve(root, relativePath);
 
-  if (filePath !== root && !filePath.startsWith(`${root}${path.sep}`)) {
-    response.writeHead(403);
-    response.end("Forbidden");
+  if (!publicFiles.has(relativePath)) {
+    response.writeHead(404, {
+      "Content-Type": "text/plain; charset=utf-8",
+      "X-Content-Type-Options": "nosniff",
+    });
+    response.end("Not found");
     return;
   }
 
+  const filePath = path.resolve(root, relativePath);
   fs.readFile(filePath, (error, content) => {
     if (error) {
-      response.writeHead(error.code === "ENOENT" ? 404 : 500);
+      response.writeHead(error.code === "ENOENT" ? 404 : 500, {
+        "X-Content-Type-Options": "nosniff",
+      });
       response.end(error.code === "ENOENT" ? "Not found" : "Server error");
       return;
     }
 
     response.writeHead(200, {
       "Content-Type": mimeTypes[path.extname(filePath).toLowerCase()] || "application/octet-stream",
+      "X-Content-Type-Options": "nosniff",
+      "Referrer-Policy": "strict-origin-when-cross-origin",
+      "X-Frame-Options": "SAMEORIGIN",
+      "Cross-Origin-Opener-Policy": "same-origin",
     });
-    response.end(content);
+    response.end(request.method === "HEAD" ? undefined : content);
   });
 });
 
