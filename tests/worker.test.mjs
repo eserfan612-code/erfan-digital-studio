@@ -105,7 +105,7 @@ function paymentEnvironment(reference) {
     env: {
       DB: database,
       TONCENTER_API_KEY: "test-toncenter-key",
-      TON_WALLET_ADDRESS: "UQBhebvCcV2cQECOFUZ0pbOdpuR9ECez4SD7hsUa8-7fDP3B",
+      TON_WALLET_ADDRESS: "UQDprS4G75cbFi1pUSDkf1pN0yr7rdWUJT19oyW_XQBpLgoo",
       RESEND_API_KEY: "test-resend-key",
       FROM_EMAIL: "studio@example.com",
       STUDIO_EMAIL: "studio@example.com"

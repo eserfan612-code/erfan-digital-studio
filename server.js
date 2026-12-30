@@ -24,6 +24,7 @@ const publicFiles = new Set([
   "process.html",
   "payment.html",
   "admin.html",
+  "iranian-payment.html",
   "site-config.js",
   "favicon.svg",
   "robots.txt",

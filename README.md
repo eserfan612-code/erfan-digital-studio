@@ -28,6 +28,7 @@ HOST=127.0.0.1 PORT=8080 npm start
 - `portfolio.html` — selected conceptual design samples
 - `process.html` — bilingual client workflow and project brief page
 - `payment.html` — Persian TON invoice/payment page
+- `iranian-payment.html` — Persian USDT/BNB, TON and coordinated rial-payment guide
 - `admin.html` — no-index studio operations panel
 - `site-config.js` — shared public API URL configuration
 - `supabase/` — Postgres migration, Edge Function API, and deployment config
@@ -64,7 +65,9 @@ The public assistant answers general questions about services and process only. 
 
 ## TON invoices
 
-The admin panel issues one exact-amount TON invoice for an order. Customers should pay the fixed amount on TON mainnet and include the invoice reference in the transfer memo. The scanner confirms only a matching recipient, amount, and reference. Jettons, other networks, partial payments, and unreferenced transfers are not auto-credited.
+The admin panel issues one exact-amount TON invoice for an order. Customers should pay the fixed amount on TON mainnet and include the invoice reference in the transfer memo. The scanner confirms only a matching recipient, amount, and reference. Jettons, other networks, partial payments, and unreferenced transfers are not auto-credited. The configured `TON_WALLET_ADDRESS` must match the published receiving address in both GitHub Actions and Supabase Edge Function secrets.
+
+The Persian `iranian-payment.html` page also lists USDT on TRON (TRC20), USDT on BNB Smart Chain (BEP20), and native BNB on BNB Smart Chain. These routes are manually confirmed and are not connected to TON invoices; customers must confirm the accepted asset and amount with the studio before transferring.
 
 The automated scanner is a GitHub Actions scheduled workflow, so it may start later than its five-minute schedule during Actions queueing or service delays. Monitor failed runs and manually verify transfers if the scanner is unavailable.
 

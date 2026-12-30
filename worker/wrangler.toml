@@ -7,7 +7,7 @@ ALLOWED_ORIGINS = "https://eserfan612-code.github.io,http://127.0.0.1:3000,http:
 STUDIO_EMAIL = "eserfan612@gmail.com"
 ADMIN_EMAILS = "eserfan612@gmail.com"
 ESD_SITE_URL = "https://eserfan612-code.github.io/erfan-digital-studio"
-TON_WALLET_ADDRESS = "UQBhebvCcV2cQECOFUZ0pbOdpuR9ECez4SD7hsUa8-7fDP3B"
+TON_WALLET_ADDRESS = "UQDprS4G75cbFi1pUSDkf1pN0yr7rdWUJT19oyW_XQBpLgoo"
 
 [[d1_databases]]
 binding = "DB"

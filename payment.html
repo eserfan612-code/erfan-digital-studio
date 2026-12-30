@@ -118,20 +118,21 @@
     <p id="status" class="status" role="status" aria-live="polite"></p>
 
     <label for="wallet">آدرس دریافت‌کننده</label>
-    <div class="address" id="wallet" tabindex="0" dir="ltr">UQBhebvCcV2cQECOFUZ0pbOdpuR9ECez4SD7hsUa8-7fDP3B</div>
+    <div class="address" id="wallet" tabindex="0" dir="ltr">UQDprS4G75cbFi1pUSDkf1pN0yr7rdWUJT19oyW_XQBpLgoo</div>
     <button id="copy" type="button" style="background:#343c49;color:#fff">کپی آدرس کیف پول</button>
 
     <div class="notice" id="payment-notice">
       پرداخت فقط با TON شبکهٔ اصلی انجام می‌شود. برای تطبیق خودکار، مبلغ دقیق و شناسهٔ فاکتور را حفظ کن؛ پرداخت‌های کمتر، بیشتر یا بدون شناسه به بررسی دستی نیاز دارند. پیش از تأیید، آدرس را در کیف پول بررسی کن.
     </div>
-    <p class="small">پرداخت بانکی، USDT و درگاه Toobit پشتیبانی نمی‌شوند. پرداخت‌های فاکتوری پس از ثبت تراکنش در شبکه، حداکثر طی چند دقیقه بررسی می‌شوند.</p>
+    <p class="small">پرداخت USDT و BNB فقط از صفحهٔ پرداخت ایران و پس از هماهنگی انجام می‌شود و به‌صورت دستی بررسی خواهد شد. فاکتورهای TON پس از ثبت تراکنش در شبکه معمولاً طی چند دقیقه بررسی می‌شوند.</p>
+    <p><a id="iranian-payment-link" class="back" href="./iranian-payment.html">پرداخت از صرافی ایرانی یا درخواست پرداخت ریالی</a></p>
     <p><a class="back" href="./process.html">مشاهده روند همکاری</a></p>
     <a class="back" href="./index.html">بازگشت به سایت</a>
   </main>
 
   <script src="./site-config.js"></script>
   <script>
-    let recipient = "UQBhebvCcV2cQECOFUZ0pbOdpuR9ECez4SD7hsUa8-7fDP3B";
+    let recipient = "UQDprS4G75cbFi1pUSDkf1pN0yr7rdWUJT19oyW_XQBpLgoo";
     const amount = document.getElementById("amount");
     const order = document.getElementById("order");
     const pay = document.getElementById("pay");
@@ -194,6 +195,8 @@
 
     const invoiceReference = new URLSearchParams(location.search).get("invoice");
     if (invoiceReference) {
+      document.getElementById("iranian-payment-link").href =
+        `./iranian-payment.html?invoice=${encodeURIComponent(invoiceReference)}`;
       amount.disabled = true;
       order.disabled = true;
       makeButton.disabled = true;
