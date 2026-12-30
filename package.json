@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/worker.test.mjs",
+    "test:supabase": "node --experimental-strip-types --test tests/supabase-api.test.mjs"
   }
 }

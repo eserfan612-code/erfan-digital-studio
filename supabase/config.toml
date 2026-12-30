@@ -1,0 +1,4 @@
+project_id = "erfan-digital-studio"
+
+[functions.api]
+verify_jwt = false

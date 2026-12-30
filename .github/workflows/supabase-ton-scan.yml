@@ -1,0 +1,33 @@
+name: Scan TON invoice payments
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify scanner secrets
+        env:
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+          TON_SCAN_SECRET: ${{ secrets.TON_SCAN_SECRET }}
+        run: |
+          set -eu
+          if [ -z "$SUPABASE_PROJECT_REF" ] || [ -z "$TON_SCAN_SECRET" ]; then
+            printf 'Configure SUPABASE_PROJECT_REF and TON_SCAN_SECRET in repository Actions secrets.\n' >&2
+            exit 1
+          fi
+      - name: Scan TON mainnet transactions
+        env:
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+          TON_SCAN_SECRET: ${{ secrets.TON_SCAN_SECRET }}
+        run: |
+          curl --fail --silent --show-error --max-time 60 \
+            -X POST \
+            -H "x-cron-secret: $TON_SCAN_SECRET" \
+            "https://${SUPABASE_PROJECT_REF}.supabase.co/functions/v1/api/cron/ton-scan"

@@ -1,0 +1,100 @@
+name: Deploy Supabase backend
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Validate deployment secrets
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          FROM_EMAIL: ${{ secrets.FROM_EMAIL }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          TONCENTER_API_KEY: ${{ secrets.TONCENTER_API_KEY }}
+          TON_SCAN_SECRET: ${{ secrets.TON_SCAN_SECRET }}
+          ADMIN_EMAILS: ${{ secrets.ADMIN_EMAILS }}
+          STUDIO_EMAIL: ${{ secrets.STUDIO_EMAIL }}
+          TON_WALLET_ADDRESS: ${{ secrets.TON_WALLET_ADDRESS }}
+        run: |
+          set -eu
+          : "${SUPABASE_ACCESS_TOKEN:?Missing GitHub Actions secret SUPABASE_ACCESS_TOKEN}"
+          : "${SUPABASE_PROJECT_REF:?Missing GitHub Actions secret SUPABASE_PROJECT_REF}"
+          : "${SUPABASE_DB_PASSWORD:?Missing GitHub Actions secret SUPABASE_DB_PASSWORD}"
+          : "${RESEND_API_KEY:?Missing GitHub Actions secret RESEND_API_KEY}"
+          : "${FROM_EMAIL:?Missing GitHub Actions secret FROM_EMAIL}"
+          : "${OPENAI_API_KEY:?Missing GitHub Actions secret OPENAI_API_KEY}"
+          : "${TONCENTER_API_KEY:?Missing GitHub Actions secret TONCENTER_API_KEY}"
+          : "${TON_SCAN_SECRET:?Missing GitHub Actions secret TON_SCAN_SECRET}"
+          : "${ADMIN_EMAILS:?Missing GitHub Actions secret ADMIN_EMAILS}"
+          : "${STUDIO_EMAIL:?Missing GitHub Actions secret STUDIO_EMAIL}"
+          : "${TON_WALLET_ADDRESS:?Missing GitHub Actions secret TON_WALLET_ADDRESS}"
+      - name: Link project and apply database migrations
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: |
+          supabase link --project-ref "$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD"
+          supabase db push --yes
+      - name: Configure Edge Function secrets
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          FROM_EMAIL: ${{ secrets.FROM_EMAIL }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          TONCENTER_API_KEY: ${{ secrets.TONCENTER_API_KEY }}
+          TON_SCAN_SECRET: ${{ secrets.TON_SCAN_SECRET }}
+          ADMIN_EMAILS: ${{ secrets.ADMIN_EMAILS }}
+          STUDIO_EMAIL: ${{ secrets.STUDIO_EMAIL }}
+          TON_WALLET_ADDRESS: ${{ secrets.TON_WALLET_ADDRESS }}
+          ESD_SITE_URL: https://eserfan612-code.github.io/erfan-digital-studio
+          ALLOWED_ORIGINS: https://eserfan612-code.github.io,http://127.0.0.1:3000,http://localhost:3000
+        run: |
+          set -eu
+          env_file="$RUNNER_TEMP/esd-supabase-secrets.env"
+          trap 'rm -f -- "$RUNNER_TEMP/esd-supabase-secrets.env"' EXIT
+          umask 077
+          printf 'RESEND_API_KEY=%s\nFROM_EMAIL=%s\nOPENAI_API_KEY=%s\nTONCENTER_API_KEY=%s\nTON_SCAN_SECRET=%s\nADMIN_EMAILS=%s\nSTUDIO_EMAIL=%s\nTON_WALLET_ADDRESS=%s\nESD_SITE_URL=%s\nALLOWED_ORIGINS=%s\n' \
+            "$RESEND_API_KEY" "$FROM_EMAIL" "$OPENAI_API_KEY" "$TONCENTER_API_KEY" \
+            "$TON_SCAN_SECRET" "$ADMIN_EMAILS" "$STUDIO_EMAIL" "$TON_WALLET_ADDRESS" \
+            "$ESD_SITE_URL" "$ALLOWED_ORIGINS" > "$env_file"
+          supabase secrets set --project-ref "$SUPABASE_PROJECT_REF" --env-file "$env_file"
+      - name: Deploy API Edge Function
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+        run: supabase functions deploy api --no-verify-jwt --project-ref "$SUPABASE_PROJECT_REF"
+      - name: Configure the public site API URL
+        env:
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+        run: |
+          set -eu
+          case "$SUPABASE_PROJECT_REF" in
+            ""|*[!a-z0-9]*) printf 'SUPABASE_PROJECT_REF must contain lowercase letters and digits only.\n' >&2; exit 1 ;;
+          esac
+          printf 'window.ESD_API_BASE = "https://%s.supabase.co/functions/v1/api";\n' \
+            "$SUPABASE_PROJECT_REF" > site-config.js
+          if git diff --quiet -- site-config.js; then
+            printf 'The site API URL is already configured.\n'
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site-config.js
+          git -c user.name="github-actions[bot]" \
+            -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m $'Configure Supabase Edge Function URL\n\nCo-authored-by: copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>'
+          git push

@@ -71,7 +71,7 @@
 
     <section id="connect-notice" class="panel hidden">
       <strong>API not connected.</strong>
-      <p>Set <code>window.ESD_API_BASE</code> to the deployed Cloudflare Worker URL in this file and the homepage, then redeploy the static site.</p>
+      <p>Set <code>window.ESD_API_BASE</code> in <code>site-config.js</code> to the deployed Supabase Edge Function API URL.</p>
     </section>
 
     <section id="auth" class="panel">
@@ -124,8 +124,8 @@
     </section>
   </main>
 
+  <script src="./site-config.js"></script>
   <script>
-    window.ESD_API_BASE = "";
     (() => {
       const apiBase = () => window.ESD_API_BASE || "";
       const $ = (id) => document.getElementById(id);

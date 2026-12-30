@@ -250,7 +250,7 @@
           <textarea id="assistant-question" maxlength="1000" minlength="2" required placeholder="Ask about our services or process"></textarea>
         </div>
         <button class="button" id="assistant-button" type="submit">Ask</button>
-        <p class="privacy-note">When active, your question is sent to Cloudflare and OpenAI to generate an answer. Do not include personal, payment, login or confidential information.</p>
+        <p class="privacy-note">When active, your question is sent to Supabase and OpenAI to generate an answer. Do not include personal, payment, login or confidential information.</p>
         <p id="assistant-status" class="status" role="status" aria-live="polite"></p>
         <div id="assistant-answer" hidden aria-live="polite"></div>
       </form>
@@ -261,7 +261,7 @@
       <h2>Client account</h2>
       <p>Customer sign-in, order history and support tickets are being set up.</p>
       <p id="portal-unavailable" class="notice">The client portal is not active yet. To send a project request, use the project brief form on the <a href="./process.html#request">client process page</a> or email <a href="mailto:eserfan612@gmail.com">the studio</a>.</p>
-      <p id="account-privacy" class="privacy-note" hidden>Email addresses and project details are processed by Cloudflare and Resend to provide client accounts and email delivery. Do not submit passwords, payment details or identity documents.</p>
+      <p id="account-privacy" class="privacy-note" hidden>Email addresses and project details are processed by Supabase and Resend to provide client accounts and email delivery. Do not submit passwords, payment details or identity documents.</p>
       <div id="auth-panel" hidden>
         <div class="auth-modes" role="group" aria-label="Account access mode">
           <button class="button" type="button" data-auth-mode="login" aria-pressed="true">Sign in</button>
@@ -366,7 +366,7 @@
     <div class="wrap">ESD · Erfan Digital Studio · <a href="mailto:eserfan612@gmail.com">Contact the studio</a> · <a href="https://www.instagram.com/1erfan.4.3/" target="_blank" rel="noopener noreferrer">Instagram</a></div>
   </footer>
 
-  <script>window.ESD_API_BASE = "";</script>
+  <script src="./site-config.js"></script>
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -380,7 +380,7 @@
     }
   </script>
   <script>
-    // Set window.ESD_API_BASE to the deployed Cloudflare Worker URL before this script.
+    // Set window.ESD_API_BASE to the deployed Supabase Edge Function API URL before this script.
     const apiBase = () => window.ESD_API_BASE || "";
     const portalEnabled = Boolean(apiBase());
     document.getElementById("assistant-unavailable").hidden = portalEnabled;

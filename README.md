@@ -24,59 +24,58 @@ HOST=127.0.0.1 PORT=8080 npm start
 
 ## Project structure
 
-- `index.html` — canonical site entry point
+- `index.html` — public website, client area, and general-question AI assistant
 - `portfolio.html` — selected conceptual design samples
 - `process.html` — bilingual client workflow and project brief page
-- `payment.html` — Persian TON payment-link page
-- `admin.html` — no-index studio operations panel; API authorization is enforced by the Worker
-- `favicon.svg` — site favicon
+- `payment.html` — Persian TON invoice/payment page
+- `admin.html` — no-index studio operations panel
+- `site-config.js` — shared public API URL configuration
+- `supabase/` — Postgres migration, Edge Function API, and deployment config
+- `worker/` — previous Cloudflare implementation; not used by the Supabase backend
 - `server.js` — dependency-free local HTTP server
-- `package.json` — local development commands
-- `worker/` — Cloudflare Workers API and D1 schema for passwordless client accounts
+- `tests/` — focused API behavior tests
 
-## Client accounts and project requests
+## Supabase backend
 
-The client area uses passwordless, one-time email codes. Customers can view their own project requests, support tickets and ticket conversations. Project requests and tickets are stored in Cloudflare D1 and emailed to the studio through Resend. Until the API is deployed and configured, the account and request forms show that the client portal is unavailable. Do not enter passwords, payment details or identity documents.
+The client portal uses Supabase Auth email OTP. Customer requests, support tickets and conversations are stored in Supabase Postgres behind an Edge Function. OpenAI powers a public FAQ assistant, Resend sends studio and customer notifications, and a scheduled GitHub Actions workflow scans TON mainnet for exact invoice matches.
 
-### Deploy the API
+### Connect and deploy
 
-1. From `worker/`, create a Cloudflare D1 database named `esd-client-db`:
+1. Create a Supabase project. Keep the project reference, database password, and Project URL available. Configure **Authentication → SMTP Settings** with a verified Resend sender (`smtp.resend.com`, port `465` or `587`, username `resend`, and the Resend API key as password). Under **Authentication → Email Templates**, ensure the sign-in email includes `{{ .Token }}` so the UI can accept the code.
+2. In GitHub **Settings → Secrets and variables → Actions**, add these repository secrets:
 
-   ```bash
-   npx wrangler d1 create esd-client-db
-   ```
+   - `SUPABASE_ACCESS_TOKEN` — Supabase personal access token
+   - `SUPABASE_PROJECT_REF` — project reference, not the dashboard URL
+   - `SUPABASE_DB_PASSWORD` — project database password
+   - `RESEND_API_KEY`, `FROM_EMAIL`, `OPENAI_API_KEY`, `TONCENTER_API_KEY`
+   - `TON_SCAN_SECRET` — a new random value shared with the scheduled scanner
+   - `ADMIN_EMAILS`, `STUDIO_EMAIL`, `TON_WALLET_ADDRESS`
 
-   Copy the returned ID into `worker/wrangler.toml` in place of `REPLACE_WITH_D1_DATABASE_ID`.
-2. Apply the schema and configure the secrets:
+   Do not commit secrets, place them in public issues, or share them in chat. The Supabase service-role key remains in Supabase and is never placed in the browser or repository.
+3. Run **Actions → Deploy Supabase backend → Run workflow**. The workflow applies the checked-in Postgres migration, configures function secrets, deploys the `api` Edge Function, and writes the public API URL into `site-config.js`. That commit starts a GitHub Pages deployment.
+4. Configure **Authentication → SMTP Settings** with Resend as described above, then test the OTP email. Set the website's admin address in `ADMIN_EMAILS`.
 
-   ```bash
-   npx wrangler d1 execute esd-client-db --remote --file=./schema.sql
-   # For an existing database, apply each migration that has not already been run:
-   npx wrangler d1 execute esd-client-db --remote --file=./migrations/0002_ticket_messages.sql
-   npx wrangler d1 execute esd-client-db --remote --file=./migrations/0003_ton_payments.sql
-   npx wrangler secret put RESEND_API_KEY
-   npx wrangler secret put FROM_EMAIL
-   npx wrangler secret put OTP_HMAC_KEY
-   npx wrangler secret put OPENAI_API_KEY
-   npx wrangler secret put TONCENTER_API_KEY
-   npx wrangler deploy
-   ```
+5. **Actions → Scan TON invoice payments** runs every five minutes and can also be started manually. It requires `SUPABASE_PROJECT_REF` and `TON_SCAN_SECRET` in GitHub Actions secrets. It marks an invoice and its order paid only after matching the wallet, exact TON amount, and invoice reference. Transfers with a missing/wrong memo or amount require manual review.
+6. Test customer and administrator OTP sign-in, project/ticket creation, ticket replies, real email delivery, a test invoice, and a confirmed TON transaction before accepting real customer payments.
 
-   `FROM_EMAIL` must be a sender verified in Resend. Generate a unique `OTP_HMAC_KEY` (for example, with `openssl rand -hex 32`) and keep it out of the repository. `OPENAI_API_KEY` is used only by the public FAQ assistant. `TONCENTER_API_KEY` is used by the scheduled TON mainnet transaction scanner. Add the verified sender and Resend API key before expecting email delivery. Never commit secrets or paste them into chat.
-3. `ADMIN_EMAILS` in `worker/wrangler.toml` is the comma-separated administrator allowlist. Keep it limited to verified studio administrators. An email address on this list must also complete passwordless sign-in; the Worker checks the allowlist on every admin API request.
-4. Replace the empty `window.ESD_API_BASE` in `index.html`, `admin.html`, and `payment.html` with the deployed Worker URL, for example `https://esd-client-api.<your-subdomain>.workers.dev`. Keep the exact site origin in the `ALLOWED_ORIGINS` list in `worker/wrangler.toml`, then redeploy the Worker if that list changes.
-5. The admin panel can issue one exact-amount TON invoice per order. The customer must use the invoice reference in the transfer memo. The scheduled Worker scans TON mainnet transactions every five minutes and marks an invoice paid only when recipient, amount, and reference match; mismatched or unreferenced transfers need manual review.
-6. The public AI assistant answers general questions about the services and process only. It does not receive account/order data and should not be given personal, payment, login or confidential information. Questions are sent to OpenAI. Review and publish an appropriate privacy notice before enabling it.
-7. After publishing the updated site and deploying the API, test `/api/health`, create a customer account with an email you control, verify its one-time code, then submit a test request and support ticket. Test an administrator sign-in, status update, ticket replies, a real test email, invoice creation, and a confirmed TON transaction before treating the portal as operational.
+The admin email allowlist comes from `ADMIN_EMAILS` and is checked server-side for every admin route. Customers can access only their own orders and tickets. Postgres tables have row-level security enabled; privileged access is confined to the Edge Function.
 
-Email and project request data pass through Cloudflare and Resend. Review their data-handling terms and publish an appropriate privacy notice before accepting real customer information. Sign-in codes expire after 10 minutes, sessions expire after 14 days, and the API limits repeated code and submission requests. The studio must receive a test email successfully before treating delivery as operational.
+The public assistant answers general questions about services and process only. It does not access account/order data. Do not send it personal, payment, login, or confidential information. Review and publish an appropriate privacy notice before accepting customer information.
 
-## TON invoices and payment confirmation
+## TON invoices
 
-The admin panel issues a single TON invoice for an order. The customer receives a link with the fixed amount and order reference. A five-minute Cloudflare Cron scans the configured TON wallet and marks both the invoice and order `paid` only after matching the recipient, exact nanotON amount and invoice memo. Transfers with a missing/wrong memo or amount are not auto-credited and require manual review. This only supports native TON mainnet transfers, not jettons or other networks. Confirm the wallet and a real test transfer before accepting customer payments.
+The admin panel issues one exact-amount TON invoice for an order. Customers should pay the fixed amount on TON mainnet and include the invoice reference in the transfer memo. The scanner confirms only a matching recipient, amount, and reference. Jettons, other networks, partial payments, and unreferenced transfers are not auto-credited.
 
-## Studio admin and ticket conversations
+The automated scanner is a GitHub Actions scheduled workflow, so it may start later than its five-minute schedule during Actions queueing or service delays. Monitor failed runs and manually verify transfers if the scanner is unavailable.
 
-Open `admin.html` after the Worker is deployed and connected. The administrator must create an account with an email listed in `ADMIN_EMAILS`; the admin panel can also initiate that account's passwordless registration. Admin routes require both a valid session and an allowlisted email. The panel provides request/ticket overview counts, order and ticket status updates, ticket message history, and replies. Customer and administrator messages are stored in D1; email notifications are attempted and their delivery status is reported.
+## Local tests
 
-`worker/schema.sql` includes `ticket_messages` for new databases. For an existing database, apply `worker/migrations/0002_ticket_messages.sql` once; it creates the conversation table and backfills each existing ticket's first customer message. The migration is safe to rerun.
+```bash
+npm test
+```
+
+On Node.js 22.6 or newer, run the Edge Function tests too:
+
+```bash
+npm run test:supabase
+```
