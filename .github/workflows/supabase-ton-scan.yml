@@ -31,3 +31,45 @@ jobs:
             -X POST \
             -H "x-cron-secret: $TON_SCAN_SECRET" \
             "https://${SUPABASE_PROJECT_REF}.supabase.co/functions/v1/api/cron/ton-scan"
+Scan TON invoice payments
+name: Scan TON invoice payments
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify scanner secrets and Supabase project reference
+        env:
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+          TON_SCAN_SECRET: ${{ secrets.TON_SCAN_SECRET }}
+        run: |
+          set -eu
+          if [ -z "$SUPABASE_PROJECT_REF" ] || [ -z "$TON_SCAN_SECRET" ]; then
+            printf 'Configure SUPABASE_PROJECT_REF and TON_SCAN_SECRET in repository Actions secrets.\n' >&2
+            exit 1
+          fi
+          if ! printf '%s' "\( SUPABASE_PROJECT_REF" | grep -Eq '^[a-z0-9]{20} \)'; then
+            printf 'SUPABASE_PROJECT_REF must be the 20-character lowercase project reference, not a URL.\n' >&2
+            exit 1
+          fi
+          if ! getent ahosts "${SUPABASE_PROJECT_REF}.supabase.co" >/dev/null 2>&1; then
+            printf 'Supabase project hostname could not be resolved. Check that SUPABASE_PROJECT_REF matches the Project Ref shown in Supabase project settings.\n' >&2
+            exit 1
+          fi
+      - name: Scan TON mainnet transactions
+        env:
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+          TON_SCAN_SECRET: ${{ secrets.TON_SCAN_SECRET }}
+        run: |
+          curl --fail --silent --show-error --max-time 60 \
+            -X POST \
+            -H "x-cron-secret: $TON_SCAN_SECRET" \
+            "https://${SUPABASE_PROJECT_REF}.supabase.co/functions/v1/api/cron/ton-scan"
